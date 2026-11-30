@@ -46,6 +46,9 @@ and you could have settings in the file, for example
 
 ## Quick send/receive scenario
 
+See the [step-by-step guide](MESSAGE-SMOKE-TEST.md) for a complete example,
+reusing setup, and troubleshooting send/receive failures.
+
 From `service-provider-client`, just run:
 
 ```bash
