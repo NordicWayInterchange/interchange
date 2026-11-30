@@ -1,4 +1,5 @@
 .idea/
+.message-smoke-test/
 *.cer
 *.iml
 .DS_Store
