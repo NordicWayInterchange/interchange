@@ -137,14 +137,9 @@ public class ServiceProviderRouter {
     }
 
     private void syncPrivateChannelsWithQpid(List<PrivateChannel> privateChannels, String name, QpidDelta delta) {
-        List<PrivateChannel> privateChannelsWithStatusCreated = privateChannelRepository.findAllByStatusAndServiceProviderName(PrivateChannelStatus.CREATED, name);
-        PrivateChannelMember privateChannelUser = delta.findByPrivateChannelUserName(name);
-        if (privateChannelUser == null) {
-            privateChannelUser = qpidClient.addPrivateChannelMemberToGroup(name);
-            delta.addPrivateChannelUser(privateChannelUser);
-            logger.debug("Adding member {} to private channel group", name);
+        if (privateChannels.stream().anyMatch(channel -> channel.getStatus() != PrivateChannelStatus.TEAR_DOWN)) {
+            addPrivateChannelMember(name, delta);
         }
-
         for (PrivateChannel privateChannel : privateChannels) {
             String queueName = privateChannel.getEndpoint().getQueueName();
 
@@ -156,64 +151,46 @@ public class ServiceProviderRouter {
                 }
                 logger.info("Creating queue {}", queueName);
                 VirtualHostAccessController provider = qpidClient.getQpidAcl();
-                provider.addExchangeWriteAccess(name, queueName);
-                provider.addQueueReadAccess(name, queueName);
+                if (!provider.containsRule(VirtualHostAccessController.createExchangeWriteAccessRule(name, queueName))) {
+                    provider.addExchangeWriteAccess(name, queueName);
+                }
+                addQueueReadAccess(provider, name, queueName);
                 for (Peer peer : privateChannel.getPeers()) {
-                    String peerName = peer.getName();
-                    PrivateChannelMember peerMember = delta.findByPrivateChannelUserName(peerName);
-                    if (peerMember == null) {
-                        peerMember = qpidClient.addPrivateChannelMemberToGroup(peerName);
-                        delta.addPrivateChannelUser(peerMember);
-                        logger.debug("Adding member {} to private channel group", peer.getName());
+                    if (peer.getStatus() != PeerStatus.TEAR_DOWN) {
+                        addPrivateChannelMember(peer.getName(), delta);
+                        addQueueReadAccess(provider, peer.getName(), queueName);
                     }
-                    peer.setStatus(PeerStatus.CREATED);
-                    provider.addQueueReadAccess(peer.getName(), queueName);
                 }
                 qpidClient.postQpidAcl(provider);
+                privateChannel.getPeers().stream()
+                        .filter(peer -> peer.getStatus() != PeerStatus.TEAR_DOWN)
+                        .forEach(peer -> peer.setStatus(PeerStatus.CREATED));
                 privateChannel.setStatus(PrivateChannelStatus.CREATED);
                 logger.info("Creating private channel {} for client {}", queueName, name);
                 privateChannel.setLastUpdated(LocalDateTime.now());
                 privateChannelRepository.save(privateChannel);
             }
+
             if (privateChannel.getStatus().equals(PrivateChannelStatus.CREATED)) {
-                Set<Peer> requestedPeers = privateChannel.getPeers().stream().filter(peer -> peer.getStatus().equals(PeerStatus.REQUESTED)).collect(Collectors.toSet());
-                if (!requestedPeers.isEmpty()) {
+                Set<Peer> requestedPeers = privateChannel.getPeers().stream()
+                        .filter(peer -> peer.getStatus() == PeerStatus.REQUESTED).collect(Collectors.toSet());
+                Set<Peer> peersToRemove = privateChannel.getPeers().stream()
+                        .filter(peer -> peer.getStatus() == PeerStatus.TEAR_DOWN).collect(Collectors.toSet());
+                if (!requestedPeers.isEmpty() || !peersToRemove.isEmpty()) {
                     VirtualHostAccessController provider = qpidClient.getQpidAcl();
                     for (Peer peer : requestedPeers) {
-                        String peerName = peer.getName();
-                        PrivateChannelMember peerMember = delta.findByPrivateChannelUserName(peerName);
-                        if (peerMember == null) {
-                            peerMember = qpidClient.addPrivateChannelMemberToGroup(peerName);
-                            delta.addPrivateChannelUser(peerMember);
-                            logger.debug("Adding member {} to private channel group", peer.getName());
-                        }
-                        peer.setStatus(PeerStatus.CREATED);
-                        provider.addQueueReadAccess(peer.getName(), queueName);
-                        privateChannel.setLastUpdated(LocalDateTime.now());
-                        privateChannelRepository.save(privateChannel);
+                        addPrivateChannelMember(peer.getName(), delta);
+                        addQueueReadAccess(provider, peer.getName(), queueName);
                     }
-                    qpidClient.postQpidAcl(provider);
-                }
-
-                Set<Peer> peersToRemove = privateChannel.getPeers().stream().filter(peer -> peer.getStatus().equals(PeerStatus.TEAR_DOWN)).collect(Collectors.toSet());
-                if (!peersToRemove.isEmpty()) {
-                    VirtualHostAccessController provider = qpidClient.getQpidAcl();
                     for (Peer peer : peersToRemove) {
-                        String peerName = peer.getName();
-                        long channelsWithPeerAsPeer = privateChannelRepository.findAllByPeerNameAndStatus(peerName, PrivateChannelStatus.CREATED).size();
-                        long channelsWithPeerAsServiceProvider = privateChannelRepository.countByServiceProviderNameAndStatus(peerName, PrivateChannelStatus.CREATED);
-
-                        if (channelsWithPeerAsPeer <= 1 && channelsWithPeerAsServiceProvider == 0) {
-                            PrivateChannelMember peerMember = delta.findByPrivateChannelUserName(peerName);
-                            if (peerMember != null) {
-                                qpidClient.removePrivateChannelMemberFromGroup(peerMember);
-                                delta.removePrivateChannelUser(peerMember);
-                                logger.info("Adding member {} to private channel group", peerName);
-                            }
-                        }
-                        provider.removeQueueReadAccess(peerName, queueName);
+                        provider.getRules().removeIf(VirtualHostAccessController.createQueueReadAccessRule(peer.getName(), queueName)::equals);
                     }
+                    // Leave the request pending if Qpid rejects the ACL.
                     qpidClient.postQpidAcl(provider);
+                    for (Peer peer : peersToRemove) {
+                        removeUnusedPrivateChannelMember(peer.getName(), delta);
+                    }
+                    requestedPeers.forEach(peer -> peer.setStatus(PeerStatus.CREATED));
                     privateChannel.removePeers(peersToRemove);
                     privateChannel.setLastUpdated(LocalDateTime.now());
                     privateChannelRepository.save(privateChannel);
@@ -221,36 +198,12 @@ public class ServiceProviderRouter {
             }
 
             if (privateChannel.getStatus().equals(PrivateChannelStatus.TEAR_DOWN)) {
-                long channelsWithServiceProviderAsPeer = privateChannelRepository.findAllByPeerNameAndStatus(privateChannel.getServiceProviderName(), PrivateChannelStatus.CREATED).size();
-                long channelsWithServiceProviderAsServiceProvider = privateChannelRepository.countByServiceProviderNameAndStatus(privateChannel.getServiceProviderName(), PrivateChannelStatus.CREATED);
-
-                if (channelsWithServiceProviderAsServiceProvider == 0 && channelsWithServiceProviderAsPeer == 0) {
-                    PrivateChannelMember groupMember = delta.findByPrivateChannelUserName(name);
-                    if (groupMember != null && privateChannelsWithStatusCreated.isEmpty()) {
-                        qpidClient.removePrivateChannelMemberFromGroup(groupMember);
-                        delta.removePrivateChannelUser(groupMember);
-                        logger.debug("Adding member {} to private channel group", name);
-                    }
-                }
-
                 VirtualHostAccessController provider = qpidClient.getQpidAcl();
                 for (Peer peer : privateChannel.getPeers()) {
-                    String peerName = peer.getName();
-                    long channelsWithPeerAsPeer = privateChannelRepository.findAllByPeerNameAndStatus(peerName, PrivateChannelStatus.CREATED).size();
-                    long channelsWithPeerAsServiceProvider = privateChannelRepository.countByServiceProviderNameAndStatus(peerName, PrivateChannelStatus.CREATED);
-
-                    if (channelsWithPeerAsPeer == 0 && channelsWithPeerAsServiceProvider == 0) {
-                        PrivateChannelMember peerMember = delta.findByPrivateChannelUserName(peerName);
-                        if (peerMember != null) {
-                            qpidClient.removePrivateChannelMemberFromGroup(peerMember);
-                            delta.removePrivateChannelUser(peerMember);
-                            logger.info("Adding member {} to private channel group", peerName);
-                        }
-                    }
-                    provider.removeQueueReadAccess(peerName, queueName);
+                    provider.getRules().removeIf(VirtualHostAccessController.createQueueReadAccessRule(peer.getName(), queueName)::equals);
                 }
-                provider.removeQueueWriteAccess(name, queueName);
-                provider.removeQueueReadAccess(name, queueName);
+                provider.getRules().removeIf(VirtualHostAccessController.createExchangeWriteAccessRule(name, queueName)::equals);
+                provider.getRules().removeIf(VirtualHostAccessController.createQueueReadAccessRule(name, queueName)::equals);
                 qpidClient.postQpidAcl(provider);
                 logger.info("Tearing down queue {} for client {}", queueName, name);
                 Queue queue = delta.findByQueueName(queueName);
@@ -258,9 +211,47 @@ public class ServiceProviderRouter {
                     qpidClient.removeQueue(queue);
                     delta.removeQueue(queue);
                 }
+                removeUnusedPrivateChannelMember(name, delta);
+                for (Peer peer : privateChannel.getPeers()) {
+                    removeUnusedPrivateChannelMember(peer.getName(), delta);
+                }
                 privateChannel.setLastUpdated(LocalDateTime.now());
                 privateChannelRepository.save(privateChannel);
             }
+        }
+    }
+
+    private void addPrivateChannelMember(String name, QpidDelta delta) {
+        if (delta.findByPrivateChannelUserName(name) == null) {
+            delta.addPrivateChannelUser(qpidClient.addPrivateChannelMemberToGroup(name));
+            logger.debug("Added member {} to private channel group", name);
+        }
+    }
+
+    private void removeUnusedPrivateChannelMember(String name, QpidDelta delta) {
+        PrivateChannelMember member = delta.findByPrivateChannelUserName(name);
+        if (member != null && !requiresPrivateChannelMembership(name)) {
+            qpidClient.removePrivateChannelMemberFromGroup(member);
+            delta.removePrivateChannelUser(member);
+            logger.info("Removed member {} from private channel group", name);
+        }
+    }
+
+    private boolean requiresPrivateChannelMembership(String name) {
+        boolean ownsActiveChannel = privateChannelRepository.findAllByServiceProviderName(name).stream()
+                .anyMatch(channel -> channel.getStatus() != PrivateChannelStatus.TEAR_DOWN);
+        if (ownsActiveChannel) {
+            return true;
+        }
+        return privateChannelRepository.findAllByPeerName(name).stream()
+                .filter(channel -> channel.getStatus() != PrivateChannelStatus.TEAR_DOWN)
+                .anyMatch(channel -> channel.getPeers().stream()
+                        .anyMatch(peer -> peer.getName().equals(name) && peer.getStatus() != PeerStatus.TEAR_DOWN));
+    }
+
+    private void addQueueReadAccess(VirtualHostAccessController provider, String name, String queueName) {
+        if (!provider.containsRule(VirtualHostAccessController.createQueueReadAccessRule(name, queueName))) {
+            provider.addQueueReadAccess(name, queueName);
         }
     }
 

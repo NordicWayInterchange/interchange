@@ -431,6 +431,99 @@ public class ServiceProviderRouterIT extends QpidDockerBaseIT {
 	}
 
 	@Test
+	public void removingPeerBeforeCreationDoesNotRecreatePeer() {
+		ServiceProvider serviceProvider = new ServiceProvider(randomServiceProviderName());
+		String peerName = randomPeerName();
+		Peer peer = new Peer(peerName);
+		peer.setStatus(PeerStatus.TEAR_DOWN);
+		String queueName = randomQueueName();
+		PrivateChannel channel = new PrivateChannel(Set.of(peer), PrivateChannelStatus.REQUESTED,
+				new PrivateChannelEndpoint(HOST_NAME, qpidContainer.getAmqpsPort(), queueName), serviceProvider.getName());
+		privateChannelRepository.save(channel);
+
+		router.syncPrivateChannels(serviceProvider, client.getQpidDelta());
+
+		assertThat(channel.getStatus()).isEqualTo(PrivateChannelStatus.CREATED);
+		assertThat(channel.getPeers()).isEmpty();
+		assertThat(client.getPrivateChannelGroupMember(peerName)).isNull();
+		assertThat(client.getQpidAcl().containsRule(
+				VirtualHostAccessController.createQueueReadAccessRule(peerName, queueName))).isFalse();
+	}
+
+	@Test
+	public void removingPeerRetainsMembershipForAnotherRequestedChannel() {
+		ServiceProvider serviceProvider = new ServiceProvider(randomServiceProviderName());
+		String peerName = randomPeerName();
+		Peer peer = new Peer(peerName);
+		String queueName = randomQueueName();
+		PrivateChannel channel = new PrivateChannel(Set.of(peer), PrivateChannelStatus.REQUESTED,
+				new PrivateChannelEndpoint(HOST_NAME, qpidContainer.getAmqpsPort(), queueName), serviceProvider.getName());
+		privateChannelRepository.save(channel);
+		router.syncPrivateChannels(serviceProvider, client.getQpidDelta());
+
+		PrivateChannel requestedChannel = new PrivateChannel(Set.of(new Peer(peerName)), PrivateChannelStatus.REQUESTED,
+				new PrivateChannelEndpoint(HOST_NAME, qpidContainer.getAmqpsPort(), randomQueueName()), randomServiceProviderName());
+		privateChannelRepository.save(requestedChannel);
+		peer.setStatus(PeerStatus.TEAR_DOWN);
+		privateChannelRepository.save(channel);
+
+		router.syncPrivateChannels(serviceProvider, client.getQpidDelta());
+
+		assertThat(channel.getPeers()).isEmpty();
+		assertThat(client.getPrivateChannelGroupMember(peerName)).isNotNull();
+		assertThat(client.getQpidAcl().containsRule(
+				VirtualHostAccessController.createQueueReadAccessRule(peerName, queueName))).isFalse();
+	}
+
+	@Test
+	public void removingPeerRevokesDuplicateAclRules() {
+		ServiceProvider serviceProvider = new ServiceProvider(randomServiceProviderName());
+		String peerName = randomPeerName();
+		Peer peer = new Peer(peerName);
+		String queueName = randomQueueName();
+		PrivateChannel channel = new PrivateChannel(Set.of(peer), PrivateChannelStatus.REQUESTED,
+				new PrivateChannelEndpoint(HOST_NAME, qpidContainer.getAmqpsPort(), queueName), serviceProvider.getName());
+		privateChannelRepository.save(channel);
+		router.syncPrivateChannels(serviceProvider, client.getQpidDelta());
+		VirtualHostAccessController acl = client.getQpidAcl();
+		acl.addQueueReadAccess(peerName, queueName);
+		client.postQpidAcl(acl);
+
+		peer.setStatus(PeerStatus.TEAR_DOWN);
+		privateChannelRepository.save(channel);
+		router.syncPrivateChannels(serviceProvider, client.getQpidDelta());
+
+		assertThat(client.getQpidAcl().containsRule(
+				VirtualHostAccessController.createQueueReadAccessRule(peerName, queueName))).isFalse();
+		assertThat(client.getPrivateChannelGroupMember(peerName)).isNull();
+	}
+
+	@Test
+	public void tearingDownChannelRevokesDuplicateOwnerAclRules() {
+		ServiceProvider serviceProvider = new ServiceProvider(randomServiceProviderName());
+		String queueName = randomQueueName();
+		PrivateChannel channel = new PrivateChannel(Set.of(), PrivateChannelStatus.REQUESTED,
+				new PrivateChannelEndpoint(HOST_NAME, qpidContainer.getAmqpsPort(), queueName), serviceProvider.getName());
+		privateChannelRepository.save(channel);
+		router.syncPrivateChannels(serviceProvider, client.getQpidDelta());
+		VirtualHostAccessController acl = client.getQpidAcl();
+		acl.addQueueReadAccess(serviceProvider.getName(), queueName);
+		acl.addExchangeWriteAccess(serviceProvider.getName(), queueName);
+		client.postQpidAcl(acl);
+
+		channel.setStatus(PrivateChannelStatus.TEAR_DOWN);
+		privateChannelRepository.save(channel);
+		router.syncPrivateChannels(serviceProvider, client.getQpidDelta());
+
+		acl = client.getQpidAcl();
+		assertThat(acl.containsRule(VirtualHostAccessController.createQueueReadAccessRule(serviceProvider.getName(), queueName))).isFalse();
+		assertThat(acl.containsRule(VirtualHostAccessController.createExchangeWriteAccessRule(serviceProvider.getName(), queueName))).isFalse();
+		assertThat(client.getPrivateChannelGroupMember(serviceProvider.getName())).isNull();
+		assertThat(client.queueExists(queueName)).isFalse();
+		assertThat(privateChannelRepository.findByServiceProviderNameAndUuid(serviceProvider.getName(), channel.getUuid())).isNull();
+	}
+
+	@Test
 	public void subscriberToreDownWillBeRemovedFromSubscribeFederatedInterchangesGroup() {
 		String serviceProviderName = randomServiceProviderName();
 
