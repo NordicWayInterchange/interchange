@@ -30,8 +30,6 @@
     "name" : "a-admin"
   },{
     "name" : "a-qpid"
-  },{
-    "name" : "a-routing-configurer"
   }],
     "clientRequests" : [ {
       "name" : "nap.a.internal.interchangedomain.com",
