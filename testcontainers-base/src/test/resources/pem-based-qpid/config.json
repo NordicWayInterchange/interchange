@@ -1,0 +1,155 @@
+{
+  "name": "${broker.name}",
+  "modelVersion": "9.0",
+  "authenticationproviders": [
+    {
+      "name": "clientCerts",
+      "type": "External"
+    },
+    {
+      "name": "plain",
+      "type": "Plain",
+      "secureOnlyMechanisms" : [ ],
+      "users" : [ {
+        "name" : "qpid-admin",
+        "type" : "managed",
+        "password" : "supersecret"
+      } ]
+    }
+  ],
+  "brokerloggers" : [
+    {
+      "name" : "console",
+      "type" : "Console",
+      "lastUpdatedBy" : "admin",
+      "brokerloginclusionrules" : [ {
+        "name" : "rootInclude",
+        "type" : "NameAndLevel",
+        "durable" : true,
+        "level" : "INFO"
+      } ]
+    }
+  ],
+  "keystores": [
+    {
+    "name" : "default",
+    "type" : "NonJavaKeyStore",
+    "privateKeyUrl" : "${KEY_PEM}",
+    "certificateUrl" : "${CERT_PEM}"
+    },
+    {
+      "name" : "internal",
+      "type" : "NonJavaKeyStore",
+      "privateKeyUrl" : "${INTERNAL_KEY_PEM}",
+      "certificateUrl" : "${INTERNAL_CERT_PEM}"
+    }
+  ],
+  "plugins": [
+    {
+      "type": "MANAGEMENT-HTTP",
+      "name": "httpManagement"
+    }
+  ],
+  "ports": [
+    {
+      "name": "AMQP",
+      "type": "AMQP",
+      "authenticationProvider": "plain",
+      "port": "5672",
+      "protocols": ["AMQP_1_0"],
+      "virtualhostaliases": [
+        {
+          "name": "defaultAlias",
+          "type": "defaultAlias"
+        },
+        {
+          "name": "hostnameAlias",
+          "type": "hostnameAlias"
+        },
+        {
+          "name": "nameAlias",
+          "type": "nameAlias"
+        }
+      ]
+    },
+    {
+      "name": "AMQPS",
+      "type": "AMQP",
+      "authenticationProvider": "clientCerts",
+      "bindingAddress": "*",
+      "keyStore": "default",
+      "needClientAuth": true,
+      "port": "5671",
+      "protocols": ["AMQP_1_0"],
+      "transports": [
+        "SSL",
+        "TCP"
+      ],
+      "trustStores": ["default"],
+      "wantClientAuth": false,
+      "virtualhostaliases": [
+        {
+          "name": "defaultAlias",
+          "type": "defaultAlias"
+        },
+        {
+          "name": "hostnameAlias",
+          "type": "hostnameAlias"
+        },
+        {
+          "name": "nameAlias",
+          "type": "nameAlias"
+        }
+      ]
+    },
+    {
+      "name": "HTTP",
+      "port": "8080",
+      "authenticationProvider": "plain",
+      "protocols": ["HTTP"]
+    },
+    {
+      "name": "HTTPS",
+      "type" : "HTTP",
+      "authenticationProvider" : "clientCerts",
+      "bindingAddress" : "*",
+      "port" : "443",
+      "trustStores": ["internal"],
+      "keyStore": "internal",
+      "needClientAuth": true,
+      "wantClientAuth": false,
+      "transports": [
+        "SSL",
+        "TCP"
+      ]
+    }
+  ],
+  "truststores": [
+    {
+      "name": "default",
+      "type": "NonJavaTrustStore",
+      "exposedAsMessageSource": false,
+      "certificatesUrl": "${CA_PEM}"
+    },
+    {
+      "name": "internal",
+      "type": "NonJavaTrustStore",
+      "exposedAsMessageSource": false,
+      "certificatesUrl": "${INTERNAL_CA_PEM}"
+    }
+
+  ],
+  "virtualhostnodes": [
+    {
+      "name": "default",
+      "type": "JSON",
+      "defaultVirtualHostNode": "true",
+      "virtualHostInitialConfiguration": "file:///qpid-broker-j/work/vhost.json"
+    }
+  ],
+  "groupproviders" : [ {
+    "name" : "default",
+    "type" : "GroupFile",
+    "path" : "${GROUPS_FILE}"
+  } ]
+}

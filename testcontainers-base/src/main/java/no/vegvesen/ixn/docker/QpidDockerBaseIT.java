@@ -11,7 +11,6 @@ import org.bouncycastle.cert.CertIOException;
 import org.bouncycastle.operator.OperatorCreationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.testcontainers.images.builder.ImageFromDockerfile;
 import org.testcontainers.utility.DockerImageName;
 
 import javax.net.ssl.SSLContext;
@@ -28,12 +27,10 @@ import static no.vegvesen.ixn.keys.generator.ClusterKeyGenerator.*;
 
 public class QpidDockerBaseIT extends DockerBaseIT {
 
+	private static final String fullImageName = "apache/qpid-broker-j:10.0.1-alpine";
 	private static Logger logger = LoggerFactory.getLogger(QpidDockerBaseIT.class);
 
 	public static QpidContainer getQpidTestContainer(CaStores stores, String vhostName, String hostname, Path configPath) {
-		Path imageLocation = getFolderPath("qpid");
-		logger.debug("Creating container qpid-it-memory, from Docker file from {} and config from {}",
-				imageLocation, configPath);
 		Stream<HostStore> stream = stores.hostStores().stream();
 		HostStore hostStore = getHostStore(hostname, stream);
 		CaStore caStore = stores.trustStore();
@@ -41,7 +38,7 @@ public class QpidDockerBaseIT extends DockerBaseIT {
 		String keystorePassword = hostStore.password();
 		String truststoreName = caStore.truststoreName().getFileName().toString();
 		String truststorePassword = caStore.truststorePassword();
-        DockerImageName imageName = DockerImageName.parse("apache/qpid-broker-j:10.0.1-alpine");
+        DockerImageName imageName = DockerImageName.parse(fullImageName);
         return new QpidContainer(
                 imageName,
                 configPath,
@@ -52,6 +49,44 @@ public class QpidDockerBaseIT extends DockerBaseIT {
 				truststorePassword,
 				vhostName);
 	}
+
+	public static PemBaseQpidContainer getQpidTestContainer(CaResponse generated, String vhostName, String hostname, Path configPath, Path keysPath) {
+
+		if (! Files.exists(keysPath)) {
+            try {
+                Files.createDirectory(keysPath);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        }
+		Stream<HostResponse> hostResponses = generated.hostResponses().stream();
+		HostResponse hostResponse = getHostResponse(hostname, hostResponses);
+		//the generated hostResponse passed in is the top CA
+		String hostKeyFileName = hostResponse.host() + ".key.pem";
+		String hostCertFileName = hostResponse.host() + ".crt.pem";
+        try {
+			saveCert(hostResponse.keyDetails().certificate(),Files.newBufferedWriter(keysPath.resolve(hostCertFileName)));
+			saveKey(hostResponse.keyDetails().keyPair().getPrivate(),Files.newBufferedWriter(keysPath.resolve(hostKeyFileName)));
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+		String topCaCertFileName = generated.name() + ".pem";
+		try {
+	        saveCert(generated.details().certificate(),Files.newBufferedWriter(keysPath.resolve(topCaCertFileName)));
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+		DockerImageName imageName = DockerImageName.parse(fullImageName);
+		return new PemBaseQpidContainer(
+				imageName,
+				configPath,
+				keysPath,
+				hostKeyFileName,
+				hostCertFileName,
+				topCaCertFileName,
+				vhostName
+		);
+    }
 
 	public static CaStores generateStores(Path outputPath, String ca, String server, String ... serviceProviders) {
         try {
