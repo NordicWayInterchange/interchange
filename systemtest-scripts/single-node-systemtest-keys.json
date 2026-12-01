@@ -18,7 +18,10 @@
       "country" : "NO",
       "email" : "kongen@slottet.no"
     }]
-  }, {
+  } ],
+  "hostRequests" : [ ],
+  "clientRequests" : [ ]
+}, {
   "name" : "ca.a.internal.interchangedomain.com",
   "country" : "NO",
   "subCaRequests" : [ ],
@@ -50,7 +53,4 @@
       "country" : "NO",
       "email" : "routing@a-routing.internal.interchangedomain.com"
     }]
-  }],
-  "hostRequests" : [ ],
-  "clientRequests" : [ ]
-}]
+  }]

@@ -193,6 +193,8 @@ services:
     environment:
       - TRUST_STORE=/keys/ca.interchangedomain.com.jks
       - TRUST_STORE_PASSWORD=password
+      - INTERNAL_TRUST_STORE=/keys/ca.a.internal.interchangedomain.com.jks
+      - INTERNAL_TRUST_STORE_PASSWORD=password
       - INTERNAL_KEY_STORE=/keys/a-qpid.p12
       - INTERNAL_KEY_STORE_PASSWORD=password
       - KEY_STORE=/keys/a.qpid.interchangedomain.com.p12
