@@ -1,6 +1,6 @@
 #!/bin/bash
 
-SERVICE_PROVIDER="king_olav.a.interchangedomain.com"
+SERVICE_PROVIDER="a.interchangedomain.com.nap.king_olav@slottet.no"
 URL="https://a.interchangedomain.com:8797/"
 
 docker_args=()

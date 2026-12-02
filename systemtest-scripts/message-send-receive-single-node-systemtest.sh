@@ -2,8 +2,6 @@
 # Single-node variant: sends one message and checks that it is received.
 # Creates a capability, subscription and delivery and KEEPS them, so they can be
 # inspected in the napcore and admin portals. Delete them with the client if needed.
-# If the message is not received, delete old subscriptions with the same selector: several
-# subscriptions with the same selector can stop routing to the new one.
 #
 # Usage: ./message-send-receive-single-node-systemtest.sh [message-json]
 #   message-json  JSON file with one message containing "messageText"
@@ -52,8 +50,6 @@ jq -e '(.messages | length) == 1 and (.messages[0].messageText | type == "string
 # The client wrappers mount this directory at /work, so run from here.
 cd "$script_dir"
 [[ -r "$sender" && -r "$receiver" ]] || fail "Cannot read the client scripts"
-
-selector="messageType = 'DENM' AND originatingCountry = 'NO'"
 
 run_dir=$(mkdir -p .message-smoke-test && mktemp -d ".message-smoke-test/run.XXXXXX")
 mkdir "$run_dir/received"
@@ -107,6 +103,7 @@ wait_until_ready() {
 # Copy the message and add a marker, so this run's message is easy to recognise.
 token=$(basename "$run_dir")
 publication_id="NO00000:DENM_BERLIN_${token#run.}"
+selector="messageType = 'DENM' AND originatingCountry = 'NO' AND publicationId = '$publication_id'"
 jq --arg token "$token" --arg id "$publication_id" \
   '.messages[0].messageText += ("\nsmoke-test:" + $token) | .messages[0].publicationId = $id' \
   "$message_file" > "$run_dir/message.json"
@@ -119,6 +116,7 @@ echo
 
 echo "1. Creating subscription"
 subscription_id=$(run_client "$receiver" subscriptions add -s "$selector" | sed -n '/^{/,$p' | jq -er '.subscriptions[0].id')
+wait_until_ready "$receiver" subscriptions "$subscription_id"
 
 echo "2. Creating capability"
 # Unique publicationId per run, so kept capabilities don't clash on re-runs.
@@ -132,7 +130,6 @@ sleep "$capability_wait_seconds"
 
 echo "3. Creating delivery and waiting for routing"
 delivery_id=$(run_client "$sender" deliveries add -s "$selector" | jq -er '.deliveries[0].id')
-wait_until_ready "$receiver" subscriptions "$subscription_id"
 wait_until_ready "$sender" deliveries "$delivery_id"
 
 echo "4. Sending and receiving"

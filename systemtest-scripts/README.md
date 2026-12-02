@@ -36,24 +36,29 @@ Requires `docker`, `jq` and GNU `timeout` (`brew install coreutils jq` on macOS)
 `.message-smoke-test/run.*/`. Set `TIMEOUT_SECONDS` to allow more time per step (default 120).
 
 For the single node environment, use `message-send-receive-single-node-systemtest.sh` (same arguments). It keeps the
-capability, subscription and delivery it creates, so you can see them in the napcore and admin portals.
-Re-runs are fine. If the message is not received, delete old subscriptions with the same selector first:
-`./single_node_service_provider_client.sh subscriptions delete <id>`. Several subscriptions with the same
-selector can stop routing to the new one.
+capability, subscription and delivery it creates. With the default Keycloak login, they belong to
+`a.interchangedomain.com.nap.king_olav@slottet.no`, the common name shown on the portal home page.
+Find them under My capabilities, Subscriptions and Deliveries in the portal, or under that
+service provider in the admin portal. Each run uses its own selector so its subscription can receive
+its message independently of previous runs.
 
-## Napcore testing - systemtest
+The test certificate is generated when the single-node keys volume is created. If the stack was
+started before this certificate was added, stop `single-node-systemtest.sh` and start it again to
+regenerate the keys. Stopping the script also removes the test containers and volumes, including
+their data.
 
-We also have a test instance of Napcore frontend. 
+## Portal testing - systemtest
+
+We also have a test instance of portal.
 To actually run the project, use the `systemtest-napcore.sh` script.
 
 ## Single node test
 
 The `single-node-systemtest.sh` runs a single node of the cluster, and thus demands a bit less resources to run. Like the `systemtest.sh`
-script, this uses the jar files built locally by Maven. It also runs both napcore and admin as a part of the cluster.
+script, this uses the jar files built locally by Maven. It also runs both portal and admin as a part of the cluster.
 
 
 ## Admin-frontend
 
 The Admin portal provides system administrators with a view of the system. It is currently read-only and is designed to help administrators monitor the system,
 investigate issues, and gather the information needed to diagnose and resolve problems.
-
