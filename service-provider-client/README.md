@@ -52,7 +52,7 @@ checks that it arrives, and deletes the resources again:
 
 ```bash
 cd ../systemtest-scripts
-./message-smoke-test.sh
+./message-send-receive-systemtest.sh
 ```
 
 See the [systemtest-scripts README](../systemtest-scripts/README.md#send-receive-smoke-test) for options.

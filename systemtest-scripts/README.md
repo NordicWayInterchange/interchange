@@ -23,19 +23,19 @@ Example json input files are supplied in the `json` directory.
 
 ### Send/receive smoke test
 
-With the systemtest environment running, `message-smoke-test.sh` creates a capability, subscription and delivery,
+With the systemtest environment running, `message-send-receive-systemtest.sh` creates a capability, subscription and delivery,
 sends one message, checks that it is received, and deletes what it created:
 
 ```bash
-./message-smoke-test.sh                          # default message and actor a
-./message-smoke-test.sh messages/my_message.json # your own message file
-SENDER=./a_service_provider_client.sh RECEIVER=./b_service_provider_client.sh ./message-smoke-test.sh
+./message-send-receive-systemtest.sh                          # default message and actor a
+./message-send-receive-systemtest.sh messages/my_message.json # your own message file
+SENDER=./a_service_provider_client.sh RECEIVER=./b_service_provider_client.sh ./message-send-receive-systemtest.sh
 ```
 
 Requires `docker`, `jq` and GNU `timeout` (`brew install coreutils jq` on macOS). Logs are saved under
 `.message-smoke-test/run.*/`. Set `TIMEOUT_SECONDS` to allow more time per step (default 120).
 
-For the single node environment, use `single-node-message-smoke-test.sh` (same arguments). It keeps the
+For the single node environment, use `message-send-receive-single-node-systemtest.sh` (same arguments). It keeps the
 capability, subscription and delivery it creates, so you can see them in the napcore and admin portals.
 Re-runs are fine. If the message is not received, delete old subscriptions with the same selector first:
 `./single_node_service_provider_client.sh subscriptions delete <id>`. Several subscriptions with the same

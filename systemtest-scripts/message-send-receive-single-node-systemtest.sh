@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
-# Sends one message and checks that it is received.
-# Creates a capability, subscription and delivery, then deletes them again on exit.
+# Single-node variant: sends one message and checks that it is received.
+# Creates a capability, subscription and delivery and KEEPS them, so they can be
+# inspected in the napcore and admin portals. Delete them with the client if needed.
+# If the message is not received, delete old subscriptions with the same selector: several
+# subscriptions with the same selector can stop routing to the new one.
 #
-# Usage: ./message-smoke-test.sh [message-json]
+# Usage: ./message-send-receive-single-node-systemtest.sh [message-json]
 #   message-json  JSON file with one message containing "messageText"
 #                 (default: messages/message_king_olav_denm_no.json)
 # Environment:
 #   SENDER           client wrapper that creates the capability and delivery
-#                    (default: ./a_service_provider_client.sh)
+#                    (default: ./single_node_service_provider_client.sh)
 #   RECEIVER         client wrapper that creates the subscription (default: SENDER)
 #   TIMEOUT_SECONDS  maximum wait per step (default: 120)
 #   CAPABILITY_WAIT_SECONDS  wait after adding the capability (default: 20)
@@ -26,7 +29,7 @@ fail() {
 
 script_dir=$(cd "$(dirname "$0")" && pwd)
 message_file=${1:-$script_dir/messages/message_king_olav_denm_no.json}
-sender=${SENDER:-./a_service_provider_client.sh}
+sender=${SENDER:-./single_node_service_provider_client.sh}
 receiver=${RECEIVER:-$sender}
 timeout_seconds=${TIMEOUT_SECONDS:-120}
 capability_wait_seconds=${CAPABILITY_WAIT_SECONDS:-20}
@@ -50,7 +53,6 @@ jq -e '(.messages | length) == 1 and (.messages[0].messageText | type == "string
 cd "$script_dir"
 [[ -r "$sender" && -r "$receiver" ]] || fail "Cannot read the client scripts"
 
-capability_file=json/cap_king_olav_denm_no.json
 selector="messageType = 'DENM' AND originatingCountry = 'NO'"
 
 run_dir=$(mkdir -p .message-smoke-test && mktemp -d ".message-smoke-test/run.XXXXXX")
@@ -61,7 +63,7 @@ capability_id=
 subscription_id=
 delivery_id=
 
-# Stop the listener and delete what this run created, even after Ctrl+C.
+# Stop the listener (resources are kept, see header), even after Ctrl+C.
 cleanup() {
   if [[ -s "$listener_cid" ]]; then
     docker stop --time 5 "$(<"$listener_cid")" >/dev/null 2>&1 || true
@@ -70,9 +72,6 @@ cleanup() {
     kill "$listener_pid" 2>/dev/null || true
     wait "$listener_pid" 2>/dev/null || true
   fi
-  [[ -z "$delivery_id" ]] || run_client "$sender" deliveries delete "$delivery_id" >/dev/null 2>&1 || true
-  [[ -z "$subscription_id" ]] || run_client "$receiver" subscriptions delete "$subscription_id" >/dev/null 2>&1 || true
-  [[ -z "$capability_id" ]] || run_client "$sender" capabilities delete "$capability_id" >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
 trap 'exit 130' INT
@@ -107,8 +106,7 @@ wait_until_ready() {
 
 # Copy the message and add a marker, so this run's message is easy to recognise.
 token=$(basename "$run_dir")
-# The message must use the publicationId of the capability, or it is not routed.
-publication_id=$(jq -r '.capabilities[0].application.publicationId' "$capability_file")
+publication_id="NO00000:DENM_BERLIN_${token#run.}"
 jq --arg token "$token" --arg id "$publication_id" \
   '.messages[0].messageText += ("\nsmoke-test:" + $token) | .messages[0].publicationId = $id' \
   "$message_file" > "$run_dir/message.json"
@@ -119,15 +117,18 @@ echo "Receiver: $receiver"
 echo "Logs:     $run_dir"
 echo
 
-echo "1. Creating capability"
-capability_id=$(run_client "$sender" capabilities add -f "/work/$capability_file" | jq -er '.capabilities[0].id')
+echo "1. Creating subscription"
+subscription_id=$(run_client "$receiver" subscriptions add -s "$selector" | sed -n '/^{/,$p' | jq -er '.subscriptions[0].id')
+
+echo "2. Creating capability"
+# Unique publicationId per run, so kept capabilities don't clash on re-runs.
+jq --arg id "$publication_id" '.capabilities[0].application.publicationId = $id' \
+  json/cap_king_olav_denm_no.json > "$run_dir/capability.json"
+capability_id=$(run_client "$sender" capabilities add -f "/work/$run_dir/capability.json" | jq -er '.capabilities[0].id')
 
 # The CLI does not show capability status. Activation takes a few seconds.
 echo "   Waiting ${capability_wait_seconds} seconds for the capability to be activated"
 sleep "$capability_wait_seconds"
-
-echo "2. Creating subscription"
-subscription_id=$(run_client "$receiver" subscriptions add -s "$selector" | sed -n '/^{/,$p' | jq -er '.subscriptions[0].id')
 
 echo "3. Creating delivery and waiting for routing"
 delivery_id=$(run_client "$sender" deliveries add -s "$selector" | jq -er '.deliveries[0].id')
@@ -155,6 +156,7 @@ while (( SECONDS < deadline )); do
       echo
       echo "SUCCESS: the message was sent and received."
       echo "Logs and received message: $run_dir"
+      echo "Capability $capability_id, subscription $subscription_id and delivery $delivery_id are kept."
       exit 0
     fi
   done
