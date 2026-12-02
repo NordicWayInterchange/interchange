@@ -3,6 +3,8 @@ set -euo pipefail
 
 export IMAGE_TAG=$(<version)
 export NAP_TAG=$(<nap_version)
+# Published GHCR images are linux/amd64-only; let Docker emulate them on Apple Silicon.
+export DOCKER_DEFAULT_PLATFORM=${DOCKER_DEFAULT_PLATFORM:-linux/amd64}
 
 cleanup() {
   echo "Cleaning up docker environment..."

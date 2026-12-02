@@ -13,7 +13,6 @@ services:
 
   a-onboard-server:
     image: ghcr.io/nordicwayinterchange/onboard-server-app:${IMAGE_TAG}
-    platform: ${DOCKER_DEFAULT_PLATFORM:-linux/amd64}
     depends_on:
       - a-db
     ports:
@@ -57,7 +56,6 @@ services:
 
   a-routing-configurer:
     image: ghcr.io/nordicwayinterchange/routing-configurer-app:${IMAGE_TAG}
-    platform: ${DOCKER_DEFAULT_PLATFORM:-linux/amd64}
     depends_on:
       - a-db
     links:
@@ -80,7 +78,6 @@ services:
 
   a-napcore-server:
     image: ghcr.io/nordicwayinterchange/napcore-server-app:${IMAGE_TAG}
-    platform: ${DOCKER_DEFAULT_PLATFORM:-linux/amd64}
     depends_on:
       - a-db
     ports:
@@ -109,7 +106,6 @@ services:
 
   a-napcore-frontend:
     image: ghcr.io/nordicwayinterchange/napcore-frontend:${NAP_TAG}
-    platform: ${DOCKER_DEFAULT_PLATFORM:-linux/amd64}
     ports:
       - 3000:3000
     volumes:
@@ -132,7 +128,6 @@ services:
 
   a-admin-server:
     image: ghcr.io/nordicwayinterchange/admin-server-app:${IMAGE_TAG}
-    platform: ${DOCKER_DEFAULT_PLATFORM:-linux/amd64}
     depends_on:
       - a-db
       - a-keycloak
@@ -163,7 +158,6 @@ services:
 
   a-admin-frontend:
     image: ghcr.io/nordicwayinterchange/admin-frontend:${NAP_TAG}
-    platform: ${DOCKER_DEFAULT_PLATFORM:-linux/amd64}
     depends_on:
       - a-admin-server
       - a-keycloak
@@ -212,3 +206,4 @@ networks:
 volumes:
   single-node-keys-volume:
     external: true
+

@@ -4,8 +4,10 @@ SERVICE_PROVIDER="a.interchangedomain.lookupdomain.king_olav@slottet.no"
 URL="https://a.interchangedomain.com:8797/"
 VOLUME_NAME=single-node-keys-volume
 
-# The published client image is amd64-only; Docker emulates it on Apple Silicon.
-docker_args=(--platform "${DOCKER_DEFAULT_PLATFORM:-linux/amd64}")
+# Published GHCR images are linux/amd64-only; let Docker emulate them on Apple Silicon.
+export DOCKER_DEFAULT_PLATFORM=${DOCKER_DEFAULT_PLATFORM:-linux/amd64}
+
+docker_args=()
 if [[ "${CLIENT_INTERACTIVE:-true}" == true ]]; then
   docker_args+=(-it)
 fi
