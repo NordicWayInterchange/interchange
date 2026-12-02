@@ -32,8 +32,7 @@ sends one message, checks that it is received, and deletes what it created:
 SENDER=./a_service_provider_client.sh RECEIVER=./b_service_provider_client.sh ./message-send-receive-systemtest.sh
 ```
 
-Requires `docker`, `jq` and GNU `timeout` (`brew install coreutils jq` on macOS). Logs are saved under
-`.message-smoke-test/run.*/`. Set `TIMEOUT_SECONDS` to allow more time per step (default 120).
+Requires `docker` and `jq`. Logs are saved under `.message-smoke-test/run.*/`. Set `TIMEOUT_SECONDS` to allow more time per step (default 120).
 
 For the single node environment, use `message-send-receive-single-node-systemtest.sh` (same arguments). It keeps the
 capability, subscription and delivery it creates. With the default Keycloak login, they belong to
