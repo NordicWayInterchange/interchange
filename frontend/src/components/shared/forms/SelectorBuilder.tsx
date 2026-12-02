@@ -52,6 +52,7 @@ type Props = {
   publicationIdRow: string;
   dialogMessage: boolean;
   subscriptionConfirmationText: string;
+  selectorError?: Error | null;
 };
 
 const MATCHING_CAP_LIMIT = 1;
@@ -75,8 +76,10 @@ const SelectorBuilder = (props: Props) => {
     publicationIdRow,
     dialogMessage,
     subscriptionConfirmationText,
+    selectorError,
   } = props;
   const [selector, setSelector] = useState<string>("");
+  const [verifiedSelector, setVerifiedSelector] = useState<string | null>(null);
   const [descriptionError, setDescriptionError] = useState(false);
   const [description, setDescription] = useState<string>("");
   const [advancedMode, setAdvancedMode] = useState<boolean>(false);
@@ -163,7 +166,28 @@ const SelectorBuilder = (props: Props) => {
     setValue("publicationId", publicationIdRow, { shouldValidate: true });
   }, [publicationIdRow, setValue, reset]);
 
+  const showSelectorError =
+    Boolean(selectorError) && verifiedSelector === selector;
+
+  useEffect(() => {
+    if (selectorError) {
+      setFeedback({
+        feedback: true,
+        message: selectorError.message,
+        severity: "warning",
+      });
+    }
+  }, [selectorError]);
+
   const onSubmit: SubmitHandler<IFormInputs> = async () => {
+    if (showSelectorError && selectorError) {
+      setFeedback({
+        feedback: true,
+        message: selectorError.message,
+        severity: "warning",
+      });
+      return;
+    }
     if (matchingElements.length < MATCHING_CAP_LIMIT) {
       setFeedback({
         feedback: true,
@@ -228,9 +252,11 @@ const SelectorBuilder = (props: Props) => {
     setDescription("");
     setDescriptionError(false);
     setDialogOpen(false);
+    setVerifiedSelector(null);
   };
 
   const handleVerify = () => {
+    setVerifiedSelector(selector);
     selectorCallback(selector);
   };
 
@@ -265,10 +291,12 @@ const SelectorBuilder = (props: Props) => {
   */
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setAdvancedMode(event.target.checked);
+    setVerifiedSelector(null);
     if (!advancedMode) {
       setPersistSelector(selector);
     } else {
       setSelector(persistSelector);
+      selectorCallback(persistSelector);
     }
   };
 

@@ -5,7 +5,7 @@
     <parent>
         <artifactId>interchange-parent</artifactId>
         <groupId>net.nordicway.interchange</groupId>
-        <version>1.0.48-SNAPSHOT</version>
+        <version>1.0.49-SNAPSHOT</version>
     </parent>
 
     <artifactId>message-collector</artifactId>
@@ -14,6 +14,11 @@
         <dependency>
             <groupId>net.nordicway.interchange</groupId>
             <artifactId>neighbour-model</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>net.nordicway.interchange</groupId>
+            <artifactId>service-provider-model</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
