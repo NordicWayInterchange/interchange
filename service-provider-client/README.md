@@ -44,90 +44,15 @@ In the case of using an at-file, the alias would be
 and you could have settings in the file, for example
 ```--user=myUser --key=/path/to/my/key.pem ...```
 
-## Quick send/receive scenario
+## Send/receive smoke test
 
-See the [step-by-step guide](MESSAGE-SMOKE-TEST.md) for a complete example,
-reusing setup, and troubleshooting send/receive failures.
-
-From `service-provider-client`, just run:
+To quickly check that a message can be sent and received, use the automated script in
+`systemtest-scripts`. It creates the capability, subscription and delivery, sends one message,
+checks that it arrives, and deletes the resources again:
 
 ```bash
+cd ../systemtest-scripts
 ./message-smoke-test.sh
 ```
 
-It asks for the directory where you normally use
-`./a_service_provider_client.sh` (defaults to `demo/single-node`).
-It uses that same Docker wrapper, with its
-existing actor, certificates, network, and server settings. No JAR paths,
-argument files, or environment exports are needed.
-
-The demo wrapper automatically uses the published `linux/amd64` image, including
-on Apple Silicon Macs through Docker's emulation.
-
-```bash
-# You can also start directly from your usual client directory:
-cd demo/single-node
-bash ../../service-provider-client/message-smoke-test.sh
-```
-
-Or, from `systemtest-scripts`, run
-`bash ../service-provider-client/message-smoke-test.sh`.
-
-The wizard walks you through:
-
-```text
-=== Service provider: send / receive ===
-Sender client script [./a_service_provider_client.sh]:
-Receiver client script (Enter for the same actor) [./a_service_provider_client.sh]:
-
-1. Make capability
-Capability JSON file (relative to this directory) [cap_king_olav_denm_no.json]:
-
-2. Make subscription
-Message selector [messageType = 'DENM' AND originatingCountry = 'NO']:
-
-3. Make delivery
-  Waiting for routing...
-  Ready.
-
-4. Send / receive
-Message JSON file [message_king_olav.json]:
-  Starting receiver in the background...
-  Sending your message...
-
-SUCCESS: your message was sent and received.
-```
-
-Press Enter to accept a default, or type your file/selector. For a receiver on
-node B, enter `./b_service_provider_client.sh` when prompted. Capability setup
-comes first because routing needs it before the delivery can become ready.
-
-Run the same command again: it reuses the clients, selector, and resource IDs
-and asks only for another message file. To try different settings, give the
-scenario a name:
-
-```bash
-bash ../../service-provider-client/message-smoke-test.sh another-scenario
-```
-
-Requires the running demo/systemtest environment, `jq`, and GNU `timeout`
-(`brew install coreutils jq` on macOS). The existing Docker wrappers remain
-interactive when used manually; the wizard disables the TTY and tracks its
-containers so it can stop the receiver on success, failure, or Ctrl+C.
-
-Keep the capability JSON inside the current directory (or a subdirectory);
-the wrapper mounts this directory at `/work`. Its `name` and the message
-`userId` must match the sender. The selector and message headers must match the
-capability. Use **one message with `messageText`**; binary files are not supported.
-The wizard copies the message and appends a unique marker to its text, then
-compares the received body. Your original file is unchanged.
-
-Setup, logs, and received payloads are saved under
-`.message-smoke-test/<scenario>/`, which is ignored by Git. Server resources
-are kept for reuse. Use a new scenario after a database reset or deleting
-resources. Do not run another consumer on the same subscription: it could
-receive your message instead. Commands and waits time out after 120 seconds
-(override with `TIMEOUT_SECONDS=300 bash ...`).
-
-If a process is forcibly killed, remove that scenario's `.lock` directory only
-after confirming no run is still active.
+See the [systemtest-scripts README](../systemtest-scripts/README.md#send-receive-smoke-test) for options.
