@@ -82,31 +82,30 @@ qpid:
   tls:
     source: csi
     csi:
-      secret_provider_class: interchange-qpid-node-tls
-      key_pem: tls.key
-      cert_pem: tls.crt
-      trust_pem: ca.crt
+      amqps:
+        secret_provider_class: interchange-qpid-amqps-tls
+        key_pem: tls.key
+        cert_pem: tls.crt
+        trust_pem: ca.crt
+      internal:
+        secret_provider_class: interchange-qpid-internal-tls
+        key_pem: tls.key
+        cert_pem: tls.crt
+        trust_pem: ca.crt
 
   credentials:
     source: secret
     secret_name: interchange-qpid-credentials
 
-  internal_secret:
-    csi:
-      secret_provider_class: interchange-qpid-internal-tls
-      key_pem: tls.key
-      cert_pem: tls.crt
-      trust_pem: ca.crt
 ```
 
 The chart references existing `SecretProviderClass` resources in the release
-namespace; it does not create provider-specific resources. The node TLS class
-must mount the files configured by `qpid.tls.csi.key_pem`, `cert_pem`, and
-`trust_pem` under `self.secret_mount_path`. The internal TLS class must mount
-the equivalent files configured under `qpid.internal_secret.csi` under
-`qpid.internal_keys_path`. The private keys must be unencrypted, certificate
-files must include the chain required by clients, and trust files may contain
-one or more PEM certificates.
+namespace; it does not create provider-specific resources. The AMQPS TLS class
+must mount the files configured under `qpid.tls.csi.amqps` beneath
+`self.secret_mount_path`. The internal TLS class must mount the files configured
+under `qpid.tls.csi.internal` beneath `qpid.internal_keys_path`. The private
+keys must be unencrypted, certificate files must include the chain required by
+clients, and trust files may contain one or more PEM certificates.
 
 In CSI mode, Qpid configures these files as `NonJavaKeyStore` and
 `NonJavaTrustStore` instances. The truststores enforce trust-anchor validity.

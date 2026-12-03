@@ -14,19 +14,18 @@ qpid:
   tls:
     source: csi
     csi:
-      secret_provider_class: interchange-qpid-node-tls
-      key_pem: tls.key
-      cert_pem: tls.crt
-      trust_pem: ca.crt
+      amqps:
+        secret_provider_class: interchange-qpid-amqps-tls
+        key_pem: tls.key
+        cert_pem: tls.crt
+        trust_pem: ca.crt
+      internal:
+        secret_provider_class: interchange-qpid-internal-tls
+        key_pem: tls.key
+        cert_pem: tls.crt
+        trust_pem: ca.crt
 
   credentials:
     source: secret
     secret_name: interchange-qpid-credentials
     admin_password_key: admin_password
-
-  internal_secret:
-    csi:
-      secret_provider_class: interchange-qpid-internal-tls
-      key_pem: tls.key
-      cert_pem: tls.crt
-      trust_pem: ca.crt
