@@ -58,15 +58,27 @@ data:
       "keystores": [
         {
           "name": "default",
+          {{- if eq (.Values.qpid.tls.source | default "secret") "csi" }}
+          "type": "NonJavaKeyStore",
+          "privateKeyUrl": "${KEY_PEM}",
+          "certificateUrl": "${CERT_PEM}"
+          {{- else }}
           "type": "FileKeyStore",
           "storeUrl": "${KEY_STORE}",
           "password": "${KEY_STORE_PASSWORD}"
+          {{- end }}
         },
         {
           "name": "internal",
+          {{- if eq (.Values.qpid.internal_secret.source | default "secret") "csi" }}
+          "type": "NonJavaKeyStore",
+          "privateKeyUrl": "${INTERNAL_KEY_PEM}",
+          "certificateUrl": "${INTERNAL_CERT_PEM}"
+          {{- else }}
           "type": "FileKeyStore",
           "storeUrl": "${INTERNAL_KEY_STORE}",
           "password": "${INTERNAL_KEY_STORE_PASSWORD}"
+          {{- end }}
         }
       ],
       "plugins": [
@@ -157,20 +169,34 @@ data:
       "truststores": [
         {
           "name": "default",
+          {{- if eq (.Values.qpid.tls.source | default "secret") "csi" }}
+          "type": "NonJavaTrustStore",
+          "exposedAsMessageSource": false,
+          "trustAnchorValidityEnforced": true,
+          "certificatesUrl": "${TRUST_PEM}"
+          {{- else }}
           "type": "FileTrustStore",
           "exposedAsMessageSource": false,
           "trustAnchorValidityEnforced": false,
           "storeUrl": "${TRUST_STORE}",
           "password": "${TRUST_STORE_PASSWORD}"
+          {{- end }}
         }
         {{- if .Values.qpid.internal_secret.externally_managed }},
         {
           "name": "internal",
+          {{- if eq (.Values.qpid.internal_secret.source | default "secret") "csi" }}
+          "type": "NonJavaTrustStore",
+          "exposedAsMessageSource": false,
+          "trustAnchorValidityEnforced": true,
+          "certificatesUrl": "${INTERNAL_TRUST_PEM}"
+          {{- else }}
           "type": "FileTrustStore",
           "exposedAsMessageSource": false,
           "trustAnchorValidityEnforced": false,
           "storeUrl": "${INTERNAL_TRUST_STORE}",
           "password": "${INTERNAL_TRUST_STORE_PASSWORD}"
+          {{- end }}
         }
         {{- end }}
       ],

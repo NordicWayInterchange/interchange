@@ -15,20 +15,20 @@ qpid:
     source: csi
     csi:
       secret_provider_class: interchange-qpid-node-tls
+      key_pem: tls.key
+      cert_pem: tls.crt
+      trust_pem: ca.crt
 
   credentials:
     source: secret
     secret_name: interchange-qpid-credentials
     admin_password_key: admin_password
-    key_store_password_key: key_store_password
-    trust_store_password_key: trust_store_password
 
-  internal_secrets_name: interchange-qpid-internal-credentials
   internal_secret:
     externally_managed: true
     source: csi
     csi:
       secret_provider_class: interchange-qpid-internal-tls
-    trust_store_name: internal_truststore.jks
-    key_store_password_key: key_store_password
-    trust_store_password_key: trust_store_password
+      key_pem: tls.key
+      cert_pem: tls.crt
+      trust_pem: ca.crt

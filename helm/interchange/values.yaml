@@ -51,13 +51,16 @@ qpid:
     size: 10Gi
 
   tls:
-    # Source for the node TLS keystore and truststore: secret or csi.
+    # Source for node TLS: Java stores in a Secret or PEM files through CSI.
     source: secret
     csi:
       secret_provider_class: ""
+      key_pem: tls.key
+      cert_pem: tls.crt
+      trust_pem: ca.crt
 
   credentials:
-    # Source for the admin and node TLS passwords: values or secret.
+    # Source for the admin password and, in Secret mode, node TLS passwords.
     source: values
     # Used when source is secret. The CSI driver can synchronize this Secret.
     secret_name: ""
@@ -69,13 +72,15 @@ qpid:
   internal_secrets_name: qpid-internal-secret
   internal_key_store_name: internal_key_store.p12
   internal_secret:
-    # When true, use an externally managed Secret for Qpid's internal HTTPS
-    # endpoint.
+    # When true, use separately managed TLS material for internal HTTPS.
     externally_managed: false
-    # Source for the internal TLS keystore and truststore: secret or csi.
+    # Source for internal TLS: Java stores in a Secret or PEM files through CSI.
     source: secret
     csi:
       secret_provider_class: ""
+      key_pem: tls.key
+      cert_pem: tls.crt
+      trust_pem: ca.crt
     trust_store_name: internal_truststore.jks
     key_store_password_key: key_store_password
     trust_store_password_key: trust_store_password
