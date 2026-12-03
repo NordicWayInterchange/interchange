@@ -3,13 +3,6 @@
 {{- if not (has $tlsSource (list "secret" "csi")) }}
 {{- fail "qpid.tls.source must be one of: secret, csi" }}
 {{- end }}
-{{- $internalTlsSource := .Values.qpid.internal_secret.source | default "secret" }}
-{{- if not (has $internalTlsSource (list "secret" "csi")) }}
-{{- fail "qpid.internal_secret.source must be one of: secret, csi" }}
-{{- end }}
-{{- if and (eq $internalTlsSource "csi") (not .Values.qpid.internal_secret.externally_managed) }}
-{{- fail "qpid.internal_secret.externally_managed must be true when qpid.internal_secret.source is csi" }}
-{{- end }}
 {{- $credentialsSource := .Values.qpid.credentials.source | default "values" }}
 {{- if not (has $credentialsSource (list "values" "secret")) }}
 {{- fail "qpid.credentials.source must be one of: values, secret" }}
@@ -107,13 +100,13 @@ spec:
             {{- end }}
             - name: GROUPS_FILE
               value: /qpid-broker-j/work/groups
-            {{- if eq $internalTlsSource "csi" }}
+            {{- if eq $tlsSource "csi" }}
             - name: INTERNAL_KEY_PEM
-              value: {{ printf "%s%s" .Values.qpid.internal_keys_path (required "qpid.internal_secret.csi.key_pem is required when qpid.internal_secret.source is csi" .Values.qpid.internal_secret.csi.key_pem) | quote }}
+              value: {{ printf "%s%s" .Values.qpid.internal_keys_path (required "qpid.internal_secret.csi.key_pem is required when qpid.tls.source is csi" .Values.qpid.internal_secret.csi.key_pem) | quote }}
             - name: INTERNAL_CERT_PEM
-              value: {{ printf "%s%s" .Values.qpid.internal_keys_path (required "qpid.internal_secret.csi.cert_pem is required when qpid.internal_secret.source is csi" .Values.qpid.internal_secret.csi.cert_pem) | quote }}
+              value: {{ printf "%s%s" .Values.qpid.internal_keys_path (required "qpid.internal_secret.csi.cert_pem is required when qpid.tls.source is csi" .Values.qpid.internal_secret.csi.cert_pem) | quote }}
             - name: INTERNAL_TRUST_PEM
-              value: {{ printf "%s%s" .Values.qpid.internal_keys_path (required "qpid.internal_secret.csi.trust_pem is required when qpid.internal_secret.source is csi" .Values.qpid.internal_secret.csi.trust_pem) | quote }}
+              value: {{ printf "%s%s" .Values.qpid.internal_keys_path (required "qpid.internal_secret.csi.trust_pem is required when qpid.tls.source is csi" .Values.qpid.internal_secret.csi.trust_pem) | quote }}
             {{- else }}
             - name: INTERNAL_KEY_STORE
               value: {{ .Values.qpid.internal_keys_path }}{{ .Values.qpid.internal_key_store_name }}
@@ -133,6 +126,10 @@ spec:
             {{- else }}
             - name: INTERNAL_KEY_STORE_PASSWORD
               value: {{ .Values.internal_key_store_password | quote }}
+            - name: INTERNAL_TRUST_STORE
+              value: {{ .Values.qpid.internal_keys_path }}{{ .Values.qpid.internal_secret.trust_store_name }}
+            - name: INTERNAL_TRUST_STORE_PASSWORD
+              value: {{ .Values.internal_trust_store_password | quote }}
             {{- end }}
             {{- end }}
         {{- if .Values.qpid.java_mem }}
@@ -172,12 +169,12 @@ spec:
             secretName: {{ required "must provide .Values.self.tls_secret_name" .Values.self.tls_secret_name }}
           {{- end }}
         - name: internal-keys
-          {{- if eq $internalTlsSource "csi" }}
+          {{- if eq $tlsSource "csi" }}
           csi:
             driver: secrets-store.csi.k8s.io
             readOnly: true
             volumeAttributes:
-              secretProviderClass: {{ required "qpid.internal_secret.csi.secret_provider_class is required when qpid.internal_secret.source is csi" .Values.qpid.internal_secret.csi.secret_provider_class | quote }}
+              secretProviderClass: {{ required "qpid.internal_secret.csi.secret_provider_class is required when qpid.tls.source is csi" .Values.qpid.internal_secret.csi.secret_provider_class | quote }}
           {{- else }}
           secret:
             secretName: {{ required "must provide .Values.qpid.internal_secrets_name" .Values.qpid.internal_secrets_name }}

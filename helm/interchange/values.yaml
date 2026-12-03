@@ -51,7 +51,7 @@ qpid:
     size: 10Gi
 
   tls:
-    # Source for node TLS: Java stores in a Secret or PEM files through CSI.
+    # Source for node and internal TLS: Java stores in Secrets or PEM via CSI.
     source: secret
     csi:
       secret_provider_class: ""
@@ -74,8 +74,6 @@ qpid:
   internal_secret:
     # When true, use separately managed TLS material for internal HTTPS.
     externally_managed: false
-    # Source for internal TLS: Java stores in a Secret or PEM files through CSI.
-    source: secret
     csi:
       secret_provider_class: ""
       key_pem: tls.key

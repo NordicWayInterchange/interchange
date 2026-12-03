@@ -8,6 +8,8 @@ key_store: "base64 endcoded keystore file"
 trust_store: "base64 encoded truststore file"
 internal_keystore: "base64 encoded internal keystore file"
 internal_key_store_password: "internalkeystorepassword"
+internal_truststore: "base64 encoded internal truststore file"
+internal_trust_store_password: "internaltruststorepassword"
 napcore_client_keystore: "base64 encoded napcore keystore file"
 napcore_client_keystore_password: password
 napcore_nextauth_secret: ABC

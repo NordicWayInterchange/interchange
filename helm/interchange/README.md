@@ -37,14 +37,17 @@ routing_configurer:
     secret_name: routing-configurer-internal-tls
 ```
 
-When `qpid.internal_secret.externally_managed` is true and its source is
-`secret`, `qpid.internal_secrets_name` references an externally managed
-Kubernetes Secret. It must contain `qpid.internal_key_store_name`,
+When `qpid.tls.source` is `secret` and
+`qpid.internal_secret.externally_managed` is true,
+`qpid.internal_secrets_name` references an externally managed Kubernetes
+Secret. It must contain `qpid.internal_key_store_name`,
 `qpid.internal_secret.trust_store_name`, and the configured password keys.
-When false, the chart creates that Secret from the legacy `internal_keystore`
-value. CSI behavior is described below. The routing-configurer Secret must
-contain its configured keystore, truststore, and password keys. Default key
-names are documented in `values.yaml`.
+When false, the chart creates that Secret from `internal_keystore` and
+`internal_truststore`; their passwords come from
+`internal_key_store_password` and `internal_trust_store_password`. CSI behavior
+is described below. The routing-configurer Secret must contain its configured
+keystore, truststore, and password keys. Default key names are documented in
+`values.yaml`.
 
 The Qpid internal truststore must trust the routing-configurer client
 certificate. The routing-configurer internal truststore must trust the Qpid
@@ -89,8 +92,6 @@ qpid:
     secret_name: interchange-qpid-credentials
 
   internal_secret:
-    externally_managed: true
-    source: csi
     csi:
       secret_provider_class: interchange-qpid-internal-tls
       key_pem: tls.key
@@ -117,14 +118,17 @@ When `qpid.credentials.source` is `secret`, the Secret configured by
 `qpid.tls.source` is `secret`, it must also contain `key_store_password` and
 `trust_store_password`. The key names can be changed under `qpid.credentials`.
 In this mode the Qpid ConfigMap references `ADMIN_PASSWORD` instead of
-containing the administrator password.
+containing the administrator password. The credential source is independent
+of `qpid.tls.source`, so either `values` or `secret` can be used with both TLS
+sources.
 
-When `qpid.internal_secret.externally_managed` is true, the Secret configured
-by `qpid.internal_secrets_name` must contain the internal keystore and
-truststore password keys only when `qpid.internal_secret.source` is `secret`.
-CSI mode does not use this password Secret. The administrator password Secret
-can be populated with `secretObjects` in either mounted `SecretProviderClass`.
-A synchronized Secret exists only while at least one pod mounts its associated
+When `qpid.tls.source` is `secret` and
+`qpid.internal_secret.externally_managed` is true, the Secret configured by
+`qpid.internal_secrets_name` must contain the internal keystore and truststore
+password keys. CSI mode does not use this password Secret or the
+`externally_managed` setting. The administrator password Secret can be
+populated with `secretObjects` in either mounted `SecretProviderClass`. A
+synchronized Secret exists only while at least one pod mounts its associated
 class.
 
 For Azure Workload Identity, the AKS cluster must have its OIDC issuer and
