@@ -13,8 +13,8 @@
       {
         "name" : "a-admin.interchangedomain.com"
       }],
-    "clientRequests" : [ {
-      "name" : "king_olav.a.interchangedomain.com",
+    "clientRequests" : [{
+      "name" : "a.interchangedomain.com.nap.king_olav@slottet.no",
       "country" : "NO",
       "email" : "kongen@slottet.no"
     }]
