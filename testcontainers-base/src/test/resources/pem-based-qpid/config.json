@@ -137,7 +137,6 @@
       "exposedAsMessageSource": false,
       "certificatesUrl": "${INTERNAL_CA_PEM}"
     }
-
   ],
   "virtualhostnodes": [
     {

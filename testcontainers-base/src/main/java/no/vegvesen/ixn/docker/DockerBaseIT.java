@@ -1,11 +1,20 @@
 package no.vegvesen.ixn.docker;
 
+import no.vegvesen.ixn.keys.generator.*;
+import org.bouncycastle.cert.CertIOException;
+import org.bouncycastle.operator.OperatorCreationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.testcontainers.DockerClientFactory;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.security.InvalidKeyException;
+import java.security.NoSuchAlgorithmException;
+import java.security.NoSuchProviderException;
+import java.security.SignatureException;
+import java.security.cert.CertificateException;
+import java.util.List;
 
 public class DockerBaseIT {
 	private static final Logger logger = LoggerFactory.getLogger(DockerBaseIT.class);
@@ -52,4 +61,28 @@ public class DockerBaseIT {
 		return getFolderPath("target/test-keys-" + clazz.getSimpleName());
 	}
 
+    public static CaResponse generateQpidKeys(String hostName, String serviceProviderName) {
+        try {
+            return ClusterKeyGenerator.generate(
+                        new CARequest(
+                                "ca." + hostName,
+                                "NO",
+                                List.of(),
+                                List.of(new HostRequest(
+                                        hostName
+                                )),
+                                List.of(
+                                        new ClientRequest(
+                                                serviceProviderName,
+                                                "NO",
+                                                serviceProviderName + "@" + hostName
+                                        )
+                                )
+                        )
+                );
+        } catch (CertificateException | NoSuchAlgorithmException | SignatureException | OperatorCreationException |
+                 InvalidKeyException | NoSuchProviderException | CertIOException e) {
+            throw new RuntimeException(e);
+        }
+    }
 }

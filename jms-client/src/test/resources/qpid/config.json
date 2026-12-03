@@ -33,15 +33,15 @@
   "keystores": [
     {
     "name" : "default",
-    "type" : "FileKeyStore",
-    "storeUrl" : "${KEY_STORE}",
-    "password" : "${KEY_STORE_PASSWORD}"
+    "type" : "NonJavaKeyStore",
+    "privateKeyUrl" : "${KEY_PEM}",
+    "certificateUrl" : "${CERT_PEM}"
     },
     {
-    "name" : "internal",
-    "type" : "FileKeyStore",
-    "storeUrl" : "${INTERNAL_KEY_STORE}",
-    "password" : "${INTERNAL_KEY_STORE_PASSWORD}"
+      "name" : "internal",
+      "type" : "NonJavaKeyStore",
+      "privateKeyUrl" : "${INTERNAL_KEY_PEM}",
+      "certificateUrl" : "${INTERNAL_CERT_PEM}"
     }
   ],
   "plugins": [
@@ -114,7 +114,7 @@
       "authenticationProvider" : "clientCerts",
       "bindingAddress" : "*",
       "port" : "443",
-      "trustStores": ["default"],
+      "trustStores": ["internal"],
       "keyStore": "internal",
       "needClientAuth": true,
       "wantClientAuth": false,
@@ -127,11 +127,15 @@
   "truststores": [
     {
       "name": "default",
-      "type": "FileTrustStore",
+      "type": "NonJavaTrustStore",
       "exposedAsMessageSource": false,
-      "trustAnchorValidityEnforced": false,
-      "storeUrl": "${TRUST_STORE}",
-      "password": "${TRUST_STORE_PASSWORD}"
+      "certificatesUrl": "${CA_PEM}"
+    },
+    {
+      "name": "internal",
+      "type": "NonJavaTrustStore",
+      "exposedAsMessageSource": false,
+      "certificatesUrl": "${INTERNAL_CA_PEM}"
     }
   ],
   "virtualhostnodes": [

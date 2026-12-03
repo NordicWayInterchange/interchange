@@ -41,18 +41,24 @@ public class PemBaseQpidContainer extends GenericContainer<PemBaseQpidContainer>
         String configPathInContainer = "/qpid-broker-j/work-override/";
         String workConfigInContainer = "/qpid-broker-j/work/";
         this.withClasspathResourceMapping(configPathFromClasspath.toString(), configPathInContainer, BindMode.READ_ONLY);
-        this.withFileSystemBind(keysBasePath.toString(),"/jks",BindMode.READ_ONLY);
-        this.withEnv("KEY_PEM", "file:///jks/" + keyPem);
-        this.withEnv("CERT_PEM", "file:///jks/" + certPem);
-        this.withEnv("CA_PEM", "file:///jks/" + caPem);
-        this.withEnv("INTERNAL_KEY_PEM", "file:///jks/" + keyPem);
-        this.withEnv("INTERNAL_CERT_PEM", "file:///jks/" + certPem);
-        this.withEnv("INTERNAL_CA_PEM", "file:///jks/" + caPem);
+        String keysInContainer = "/jks/";
+        this.withFileSystemBind(keysBasePath.toString(), keysInContainer,BindMode.READ_ONLY);
+        String fileUrlBase = "file://" + keysInContainer;
+        this.withEnv("KEY_PEM", fileUrlBase + keyPem);
+        this.withEnv("CERT_PEM", fileUrlBase + certPem);
+        this.withEnv("CA_PEM", fileUrlBase + caPem);
+        this.withEnv("INTERNAL_KEY_PEM", fileUrlBase + keyPem);
+        this.withEnv("INTERNAL_CERT_PEM", fileUrlBase + certPem);
+        this.withEnv("INTERNAL_CA_PEM", fileUrlBase + caPem);
         this.withEnv("VHOST_FILE", workConfigInContainer + "default.json");
         this.withEnv("VHOST_NAME",vHostName);
         this.withEnv("GROUPS_FILE",workConfigInContainer + "groups");
     }
+    public String getAmqpsUrl() {
+        return String.format("amqps://%s:%d",getHost(),getMappedPort(AMQPS_PORT));
+    }
 
-
-
+    public String getHttpUrl() {
+        return String.format("http://%s:%d",getHost(),getMappedPort(HTTP_PORT));
+    }
 }

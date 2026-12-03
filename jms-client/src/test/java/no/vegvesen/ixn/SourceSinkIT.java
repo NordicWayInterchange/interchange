@@ -1,7 +1,9 @@
 package no.vegvesen.ixn;
 
+import no.vegvesen.ixn.docker.PemBaseQpidContainer;
 import no.vegvesen.ixn.docker.QpidContainer;
 import no.vegvesen.ixn.docker.QpidDockerBaseIT;
+import no.vegvesen.ixn.keys.generator.CaResponse;
 import no.vegvesen.ixn.model.IllegalMessageException;
 import no.vegvesen.ixn.shared.Constants;
 import org.apache.qpid.jms.message.JmsMessage;
@@ -19,6 +21,7 @@ import javax.naming.NamingException;
 import javax.net.ssl.SSLContext;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -32,18 +35,18 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 public class SourceSinkIT extends QpidDockerBaseIT {
 
 	private static final Logger logger = LoggerFactory.getLogger(SourceSinkIT.class);
-
+    private static String HOST_NAME = getDockerHost();
 	private static final String SP_NAME = "king_harald";
+    private static final CaResponse response = generateQpidKeys(HOST_NAME,SP_NAME);
 
-	final static CaStores stores = generateStores(getTargetFolderPathForTestClass(SourceSinkIT.class),"my_ca","localhost", SP_NAME);
-
-	@Container
-	public final QpidContainer qpidContainer = getQpidTestContainer(
-			stores,
-		"localhost",
-			"localhost", Paths.get("qpid"))
-		.withLogConsumer(new Slf4jLogConsumer(logger));
-
+    @Container
+    public final PemBaseQpidContainer qpidContainer = getQpidTestContainer(
+            response,
+            HOST_NAME,
+            HOST_NAME,
+            Paths.get("qpid"),
+            Path.of("target/generated-keys-"+SourceSinkIT.class.getName()))
+            .withLogConsumer(new Slf4jLogConsumer(logger));
 
 	private String Url;
 	private SSLContext kingHaraldSSlContext;
@@ -51,7 +54,7 @@ public class SourceSinkIT extends QpidDockerBaseIT {
 	@BeforeEach
 	public void setUp() {
 		Url = qpidContainer.getAmqpsUrl();
-		kingHaraldSSlContext = sslClientContext(stores, SP_NAME);
+		kingHaraldSSlContext = sslClientContext(response, SP_NAME);
 	}
 
 	@Test

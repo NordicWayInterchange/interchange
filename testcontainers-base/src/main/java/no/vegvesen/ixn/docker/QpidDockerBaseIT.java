@@ -50,7 +50,8 @@ public class QpidDockerBaseIT extends DockerBaseIT {
 				vhostName);
 	}
 
-	public static PemBaseQpidContainer getQpidTestContainer(CaResponse generated, String vhostName, String hostname, Path configPath, Path keysPath) {
+
+	public static PemBaseQpidContainer getQpidTestContainer(CaResponse internalCa, String vhostName, String hostname, Path configPath, Path keysPath) {
 
 		if (! Files.exists(keysPath)) {
             try {
@@ -59,9 +60,9 @@ public class QpidDockerBaseIT extends DockerBaseIT {
                 throw new RuntimeException(e);
             }
         }
-		Stream<HostResponse> hostResponses = generated.hostResponses().stream();
+		Stream<HostResponse> hostResponses = internalCa.hostResponses().stream();
 		HostResponse hostResponse = getHostResponse(hostname, hostResponses);
-		//the generated hostResponse passed in is the top CA
+		//the internalCa hostResponse passed in is the top CA
 		String hostKeyFileName = hostResponse.host() + ".key.pem";
 		String hostCertFileName = hostResponse.host() + ".crt.pem";
         try {
@@ -70,9 +71,9 @@ public class QpidDockerBaseIT extends DockerBaseIT {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
-		String topCaCertFileName = generated.name() + ".pem";
+		String topCaCertFileName = internalCa.name() + ".pem";
 		try {
-	        saveCert(generated.details().certificate(),Files.newBufferedWriter(keysPath.resolve(topCaCertFileName)));
+	        saveCert(internalCa.details().certificate(),Files.newBufferedWriter(keysPath.resolve(topCaCertFileName)));
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -87,6 +88,8 @@ public class QpidDockerBaseIT extends DockerBaseIT {
 				vhostName
 		);
     }
+
+
 
 	public static CaStores generateStores(Path outputPath, String ca, String server, String ... serviceProviders) {
         try {
@@ -141,14 +144,23 @@ public class QpidDockerBaseIT extends DockerBaseIT {
 		);
 	}
 
-	public static String getTrustStorePath(CaStores stores) {
-		return stores.trustStore().truststoreName().toString();
-	}
+	public static SSLContext sslClientContext(CaResponse externalCa, String serviceProviderName) {
+		ClientResponse clientResponse = getClientResponse(serviceProviderName,externalCa.clientResponses().stream());
+		KeyStore keyStore;
+		try {
+            keyStore = newKeyStore(serviceProviderName, "", clientResponse.clientDetails().certificateChain(), clientResponse.clientDetails().keyPair().getPrivate());
+        } catch (KeyStoreException | IOException | NoSuchAlgorithmException | CertificateException e) {
+            throw new RuntimeException(e);
+        }
+        KeyStore trustStore;
+		try {
+            trustStore = ClusterKeyGenerator.newTrustStore(externalCa.details().certificate(), externalCa.name());
+        } catch (KeyStoreException | IOException | NoSuchAlgorithmException | CertificateException e) {
+            throw new RuntimeException(e);
+        }
+        return SSLContextFactory.newSSLContext(keyStore,"",trustStore);
 
-	public static String getClientStorePath(String clientName, List<ClientStore> clientStores) {
-		return getClientStore(clientName,clientStores.stream()).path().toString();
-
-	}
+    }
 
 	public static SSLContext sslServerContext(CaStores stores, String hostName) {
 		HostStore hostStore = getHostStore(hostName, stores.hostStores().stream());

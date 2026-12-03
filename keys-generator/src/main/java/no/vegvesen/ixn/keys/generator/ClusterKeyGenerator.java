@@ -212,6 +212,10 @@ public class ClusterKeyGenerator {
         return responses.filter(r -> r.host().equals(hostname)).findAny().orElseThrow(() -> new RuntimeException("No store found for hostname: " + hostname));
     }
 
+    public static ClientResponse getClientResponse(String clientName, Stream<ClientResponse> responses) {
+        return responses.filter(response -> response.name().equals(clientName)).findAny().orElseThrow(() -> new RuntimeException("No client keys found for " + clientName));
+    }
+
     public static HostStore getHostStore(String hostname, Stream<HostStore> stream) {
         return stream.filter(h -> h.hostname().equals(hostname)).findAny().orElseThrow(() -> new RuntimeException("No store found for hostname: " + hostname));
     }
