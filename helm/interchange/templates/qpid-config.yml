@@ -177,7 +177,7 @@ data:
           {{- else }}
           "type": "FileTrustStore",
           "exposedAsMessageSource": false,
-          "trustAnchorValidityEnforced": true,
+          "trustAnchorValidityEnforced": false,
           "storeUrl": "${TRUST_STORE}",
           "password": "${TRUST_STORE_PASSWORD}"
           {{- end }}
