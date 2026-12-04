@@ -156,7 +156,7 @@ data:
           "bindingAddress": "*",
           "port": "443",
           "trustStores": [
-            "internal"],
+            "{{ if eq (.Values.qpid.tls.source | default "secret") "csi" }}internal{{ else }}default{{ end }}"],
           "keyStore": "internal",
           "needClientAuth": true,
           "wantClientAuth": false,
@@ -181,22 +181,16 @@ data:
           "storeUrl": "${TRUST_STORE}",
           "password": "${TRUST_STORE_PASSWORD}"
           {{- end }}
-        },
+        }
+        {{- if eq (.Values.qpid.tls.source | default "secret") "csi" }},
         {
           "name": "internal",
-          {{- if eq (.Values.qpid.tls.source | default "secret") "csi" }}
           "type": "NonJavaTrustStore",
           "exposedAsMessageSource": false,
           "trustAnchorValidityEnforced": true,
           "certificatesUrl": "${INTERNAL_TRUST_PEM}"
-          {{- else }}
-          "type": "FileTrustStore",
-          "exposedAsMessageSource": false,
-          "trustAnchorValidityEnforced": true,
-          "storeUrl": "${INTERNAL_TRUST_STORE}",
-          "password": "${INTERNAL_TRUST_STORE_PASSWORD}"
-          {{- end }}
         }
+        {{- end }}
       ],
       "virtualhostnodes": [
         {

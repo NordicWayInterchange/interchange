@@ -80,9 +80,7 @@ qpid:
   internal_secret:
     # When true, use separately managed TLS material for internal HTTPS.
     externally_managed: false
-    trust_store_name: internal_truststore.jks
     key_store_password_key: key_store_password
-    trust_store_password_key: trust_store_password
 
   memorydump:
     enabled: false

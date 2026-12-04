@@ -116,20 +116,9 @@ spec:
                 secretKeyRef:
                   name: {{ required "must provide .Values.qpid.internal_secrets_name" .Values.qpid.internal_secrets_name }}
                   key: {{ .Values.qpid.internal_secret.key_store_password_key }}
-            - name: INTERNAL_TRUST_STORE
-              value: {{ .Values.qpid.internal_keys_path }}{{ .Values.qpid.internal_secret.trust_store_name }}
-            - name: INTERNAL_TRUST_STORE_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: {{ required "must provide .Values.qpid.internal_secrets_name" .Values.qpid.internal_secrets_name }}
-                  key: {{ .Values.qpid.internal_secret.trust_store_password_key }}
             {{- else }}
             - name: INTERNAL_KEY_STORE_PASSWORD
               value: {{ .Values.internal_key_store_password | quote }}
-            - name: INTERNAL_TRUST_STORE
-              value: {{ .Values.qpid.internal_keys_path }}{{ .Values.qpid.internal_secret.trust_store_name }}
-            - name: INTERNAL_TRUST_STORE_PASSWORD
-              value: {{ .Values.internal_trust_store_password | quote }}
             {{- end }}
             {{- end }}
         {{- if .Values.qpid.java_mem }}
