@@ -120,7 +120,7 @@ services:
       - 63003:5671
       - 5672
     volumes:
-      - "./qpid/a:/qpid-broker-j/work-override"
+      - "../shared/qpid/a:/qpid-broker-j/work-override"
       - "systemtest-keys-volume:/keys"
     environment:
       - TRUST_STORE=/keys/ca.bouvetinterchange.eu.jks
@@ -361,7 +361,7 @@ services:
       - 63001:5671
       - 5672
     volumes:
-      - "./qpid/b:/qpid-broker-j/work-override"
+      - "../shared/qpid/b:/qpid-broker-j/work-override"
       - "systemtest-keys-volume:/keys"
     environment:
       - TRUST_STORE=/keys/ca.bouvetinterchange.eu.jks

@@ -1,6 +1,6 @@
 # Docker Compose systemtest projects
 
-This directory contains two fully independent Docker Compose projects for developers who want to
+This directory contains two Docker Compose projects for developers who want to
 test code locally without depending on an external test environment:
 
 - [`single-node/`](single-node/README.md) — a single interchange node (`a.interchangedomain.com`).
@@ -9,10 +9,11 @@ test code locally without depending on an external test environment:
   (`a`/`b.bouvetinterchange.eu`). Supports capabilities, local subscriptions, subscriptions
   between nodes, deliveries and redirect subscriptions.
 
-Each directory is self-contained: it has its own scripts, Docker Compose files, Qpid broker
-overlay configuration, Keycloak realm exports, and example JSON/message fixtures (`json/`,
-`messages/`). Neither project depends on files in the other, so they can be run, modified or
-deleted independently.
+Each project has its own scripts, Docker Compose files and Keycloak realm exports, and neither
+depends on files inside the other. Example JSON/message fixtures and Qpid broker overlay
+configuration that are identical between the two projects live in the sibling
+[`shared/`](shared/README.md) directory, referenced by both via relative paths, so the content
+only needs to be maintained in one place.
 
 To run either project, first build the Java project (`mvn clean package` in the repo root), then
 `cd` into the relevant directory and run its main script (`./single-node-systemtest.sh` or
