@@ -32,12 +32,12 @@ fail() {
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 cd "$SCRIPT_DIR" # client wrapper scripts mount $PWD at /work inside the container
 
-MESSAGE_FILE=${1:-messages/message_king_olav_denm_no.json}
+MESSAGE_FILE=${1:-smoke-test-json-template/message_king_olav_denm_no.json}
 SENDER=${SENDER:-./a_service_provider_client.sh}
 RECEIVER=${RECEIVER:-$SENDER}
 TIMEOUT_SECONDS=${TIMEOUT_SECONDS:-120}
 
-CAPABILITY_TEMPLATE="json/cap_king_olav_denm_no.json"
+CAPABILITY_TEMPLATE="smoke-test-json-template/cap_king_olav_denm_no.json"
 
 command -v docker >/dev/null || fail "docker is required"
 command -v jq >/dev/null || fail "jq is required"
