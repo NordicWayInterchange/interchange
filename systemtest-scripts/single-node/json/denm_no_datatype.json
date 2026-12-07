@@ -1,0 +1,20 @@
+{
+"capabilities": [{
+  "application": {
+    "messageType": "DENM",
+    "publisherId": "NO12345",
+    "publicationId": "NO12345:pub-4",
+    "publisherName": "Pub",
+    "originatingCountry": "NO",
+    "protocolVersion": "DENM:1.2.2",
+    "contentType": "application/octet-stream",
+    "quadTree": [
+      "01230122"
+    ],
+    "serviceType": "some-denm-service-type",
+    "causeCode": [3]
+  },
+  "metadata":  {
+
+  }}]
+  }

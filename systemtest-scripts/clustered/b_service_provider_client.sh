@@ -7,7 +7,7 @@ URL="https://b.bouvetinterchange.eu:8696/"
 docker run \
   -it \
   --rm \
-  --network=systemtest-scripts_testing_net \
+  --network=clustered_testing_net \
   --dns=172.28.1.1 \
   -v systemtest-keys-volume:/keys \
   -v $PWD:/work \

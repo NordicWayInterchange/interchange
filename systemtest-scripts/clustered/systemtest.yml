@@ -6,7 +6,7 @@ services:
 
   mock-dns-server:
     build:
-      context: ../fake-dns-server
+      context: ../../fake-dns-server
       dockerfile: dns-dockerfile
     cap_add:
     - NET_ADMIN
@@ -33,7 +33,7 @@ services:
 
   a-admin:
     build:
-      context: ../admin-server-app
+      context: ../../admin-server-app
     depends_on:
       - a-db
     links:
@@ -62,7 +62,7 @@ services:
   a_onboard_server:
     #image: eu.gcr.io/nordic-way-aad182cc/onboard-server-app:${BRANCH_TAG}
     build:
-      context: ../onboard-server-app
+      context: ../../onboard-server-app
     depends_on:
       - a-db
     ports:
@@ -86,7 +86,7 @@ services:
 
   a-napcore-server:
     build:
-      context: ../napcore-server-app
+      context: ../../napcore-server-app
     depends_on:
       - a-db
     ports:
@@ -120,7 +120,7 @@ services:
       - 63003:5671
       - 5672
     volumes:
-      - "../qpid/a:/qpid-broker-j/work-override"
+      - "./qpid/a:/qpid-broker-j/work-override"
       - "systemtest-keys-volume:/keys"
     environment:
       - TRUST_STORE=/keys/ca.bouvetinterchange.eu.jks
@@ -138,7 +138,7 @@ services:
   a_neighbour_server:
     #image: eu.gcr.io/nordic-way-aad182cc/neighbour-server-app:${BRANCH_TAG}
     build:
-      context: ../neighbour-server-app
+      context: ../../neighbour-server-app
     depends_on:
       - a-db
     ports:
@@ -163,7 +163,7 @@ services:
   a_routing_configurer:
     #image: eu.gcr.io/nordic-way-aad182cc/routing-configurer-app:${BRANCH_TAG}
     build:
-      context: ../routing-configurer-app
+      context: ../../routing-configurer-app
     depends_on:
       - a-db
     volumes:
@@ -185,7 +185,7 @@ services:
   a_neighbour_discoverer:
     #image: eu.gcr.io/nordic-way-aad182cc/neighbour-discoverer-app:${BRANCH_TAG}
     build:
-      context: ../neighbour-discoverer-app
+      context: ../../neighbour-discoverer-app
     depends_on:
       - a-db
     links:
@@ -211,7 +211,7 @@ services:
   a_message_collector_app:
     #image: eu.gcr.io/nordic-way-aad182cc/message-collector-app:${BRANCH_TAG}
     build:
-      context: ../message-collector-app
+      context: ../../message-collector-app
     depends_on:
     - a-db
     links:
@@ -250,7 +250,7 @@ services:
 
   b-admin:
     build:
-      context: ../admin-server-app
+      context: ../../admin-server-app
     depends_on:
       - b_db
     links:
@@ -279,7 +279,7 @@ services:
   b_onboard_server:
     #image: eu.gcr.io/nordic-way-aad182cc/onboard-server-app:${BRANCH_TAG}
     build:
-      context: ../onboard-server-app
+      context: ../../onboard-server-app
     depends_on:
     - b_db
     ports:
@@ -304,7 +304,7 @@ services:
   b_neighbour_server:
     #image: eu.gcr.io/nordic-way-aad182cc/neighbour-server-app:${BRANCH_TAG}
     build:
-      context: ../neighbour-server-app
+      context: ../../neighbour-server-app
     depends_on:
       - b_db
     ports:
@@ -329,7 +329,7 @@ services:
   b_neighbour_discoverer:
     #image: eu.gcr.io/nordic-way-aad182cc/neighbour-discoverer-app:${BRANCH_TAG}
     build:
-      context: ../neighbour-discoverer-app
+      context: ../../neighbour-discoverer-app
     depends_on:
       - b_db
     links:
@@ -361,7 +361,7 @@ services:
       - 63001:5671
       - 5672
     volumes:
-      - "../qpid/b:/qpid-broker-j/work-override"
+      - "./qpid/b:/qpid-broker-j/work-override"
       - "systemtest-keys-volume:/keys"
     environment:
       - TRUST_STORE=/keys/ca.bouvetinterchange.eu.jks
@@ -379,7 +379,7 @@ services:
   b_routing_configurer:
     #image: eu.gcr.io/nordic-way-aad182cc/routing-configurer-app:${BRANCH_TAG}
     build:
-      context: ../routing-configurer-app
+      context: ../../routing-configurer-app
     depends_on:
       - b_db
     volumes:
@@ -402,7 +402,7 @@ services:
   b_message_collector_app:
     #image: eu.gcr.io/nordic-way-aad182cc/message-collector-app:${BRANCH_TAG}
     build:
-      context: ../message-collector-app
+      context: ../../message-collector-app
     depends_on:
       - b_db
     links:

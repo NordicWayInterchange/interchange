@@ -1,7 +1,7 @@
 services:
   a-napcore-client:
     build:
-      context: ../frontend
+      context: ../../frontend
     depends_on:
       - a-napcore-server
     ports:

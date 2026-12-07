@@ -2,7 +2,7 @@ services:
 
   mock-dns-server:
     build:
-      context: ../fake-dns-server
+      context: ../../fake-dns-server
       dockerfile: dns-dockerfile
     cap_add:
       - NET_ADMIN
@@ -28,7 +28,7 @@ services:
 
   a-onboard-server:
     build:
-      context: ../onboard-server-app
+      context: ../../onboard-server-app
     depends_on:
       - a-db
     ports:
@@ -52,7 +52,7 @@ services:
 
   a-napcore-server:
     build:
-      context: ../napcore-server-app
+      context: ../../napcore-server-app
     depends_on:
       - a-db
     ports:
@@ -80,7 +80,7 @@ services:
 
   a-napcore-client:
     build:
-      context: ../frontend
+      context: ../../frontend
     depends_on:
       - a-napcore-server
       - a-keycloak
@@ -107,7 +107,7 @@ services:
 
   a-admin-server:
     build:
-      context: ../admin-server-app
+      context: ../../admin-server-app
     depends_on:
       - a-db
       - a-keycloak
@@ -140,7 +140,7 @@ services:
 
   a-admin-client:
     build:
-      context: ../admin-frontend
+      context: ../../admin-frontend
     depends_on:
       - a-admin-server
       - a-keycloak
@@ -188,7 +188,7 @@ services:
       - 63003:5671
       - 5672
     volumes:
-      - "../qpid/single-node-systemtest:/qpid-broker-j/work-override"
+      - "./qpid/single-node-systemtest:/qpid-broker-j/work-override"
       - "single-node-systemtest-keys-volume:/keys"
     environment:
       - TRUST_STORE=/keys/ca.interchangedomain.com.jks
@@ -205,7 +205,7 @@ services:
 
   a-neighbour-server:
     build:
-      context: ../neighbour-server-app
+      context: ../../neighbour-server-app
     depends_on:
       - a-db
     ports:
@@ -229,7 +229,7 @@ services:
 
   a-routing-configurer:
     build:
-      context: ../routing-configurer-app
+      context: ../../routing-configurer-app
     depends_on:
       - a-db
     volumes:
@@ -250,7 +250,7 @@ services:
 
   a-neighbour-discoverer:
     build:
-      context: ../neighbour-discoverer-app
+      context: ../../neighbour-discoverer-app
     depends_on:
       - a-db
     volumes:
@@ -273,7 +273,7 @@ services:
 
   a-message-collector-app:
     build:
-      context: ../message-collector-app
+      context: ../../message-collector-app
     depends_on:
       - a-db
     links:

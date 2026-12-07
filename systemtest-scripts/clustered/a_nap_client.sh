@@ -6,7 +6,7 @@ docker run \
   -it \
   --rm \
   --name a_napcore_client \
-  --network=systemtest-scripts_testing_net \
+  --network=clustered_testing_net \
   --dns=172.28.1.1 \
   -v systemtest-keys-volume:/keys \
   -v $PWD:/work \

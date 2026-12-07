@@ -6,7 +6,7 @@ URL="https://a.interchangedomain.com:8797/"
 docker run \
   -it \
   --rm \
-  --network=systemtest-scripts_testing_net \
+  --network=single-node_testing_net \
   --dns=172.26.1.1 \
   -v single-node-systemtest-keys-volume:/keys \
   -v ${PWD}:/work \
