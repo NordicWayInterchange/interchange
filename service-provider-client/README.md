@@ -44,15 +44,3 @@ In the case of using an at-file, the alias would be
 and you could have settings in the file, for example
 ```--user=myUser --key=/path/to/my/key.pem ...```
 
-## Send/receive smoke test
-
-To quickly check that a message can be sent and received, use the automated script in
-`systemtest-scripts`. It creates the capability, subscription and delivery, sends one message,
-checks that it arrives, and deletes the resources again:
-
-```bash
-cd ../systemtest-scripts
-./message-send-receive-systemtest.sh
-```
-
-See the [systemtest-scripts README](../systemtest-scripts/README.md#send-receive-smoke-test) for options.
