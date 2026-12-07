@@ -3,7 +3,6 @@ package no.vegvesen.ixn.federation.repository;
 import no.vegvesen.ixn.federation.model.*;
 import no.vegvesen.ixn.docker.PostgresContainerBase;
 import org.junit.jupiter.api.Test;
-import org.mockito.internal.util.collections.Sets;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
