@@ -4,7 +4,7 @@
 
     <groupId>net.nordicway.interchange</groupId>
     <artifactId>interchange-parent</artifactId>
-    <version>1.0.48-SNAPSHOT</version>
+    <version>1.0.49-SNAPSHOT</version>
 
     <packaging>pom</packaging>
     <distributionManagement>
@@ -403,7 +403,9 @@
         <module>interchange-spring-security-client</module>
         <module>neighbour-dns</module>
         <module>dns-client</module>
+        <module>neighbour-model-common</module>
         <module>neighbour-model</module>
+        <module>service-provider-model</module>
         <module>neighbour-rest-facade</module>
         <module>neighbour-service</module>
         <module>neighbour-server</module>
