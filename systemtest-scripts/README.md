@@ -23,16 +23,26 @@ Example json input files are supplied in the `json` directory.
 
 ### Send/receive smoke test
 
+These smoke test scripts drive the already-running docker-compose environment through its CLI
+clients; they do not start the environment themselves. **Start the environment first, in its own
+terminal, and leave it running** (`./systemtest.sh` for the clustered setup, or
+`./single-node-systemtest.sh` for the single node setup described below), wait until all services
+have started, then run the smoke test from a second terminal. Both environments create a Docker
+network named `systemtest-scripts_testing_net`, so only one of them can be running at a time; if a
+smoke test script fails immediately with `Docker network 'systemtest-scripts_testing_net' not
+found`, it means no environment is currently running — start the appropriate one first.
+
 With the systemtest environment running, `message-send-receive-systemtest.sh` creates a capability, subscription and delivery,
 sends one message, checks that it is received, and deletes what it created:
 
 ```bash
-./message-send-receive-systemtest.sh                          # default message and actor a
-./message-send-receive-systemtest.sh messages/my_message.json # your own message file
+./message-send-receive-systemtest.sh                                                 # default message and actor a
+./message-send-receive-systemtest.sh smoke-test-json-template/my_message.json        # your own message file
 SENDER=./a_service_provider_client.sh RECEIVER=./b_service_provider_client.sh ./message-send-receive-systemtest.sh
 ```
 
 Requires `docker` and `jq`. Logs are saved under `.message-smoke-test/run.*/`. Set `TIMEOUT_SECONDS` to allow more time per step (default 120).
+The capability/message JSON templates used by both smoke test scripts live in `smoke-test-json-template/`.
 
 For the single node environment, use `message-send-receive-single-node-systemtest.sh` (same arguments). It keeps the
 capability, subscription and delivery it creates. With the default Keycloak login, they belong to

@@ -38,11 +38,19 @@ RECEIVER=${RECEIVER:-$SENDER}
 TIMEOUT_SECONDS=${TIMEOUT_SECONDS:-120}
 
 CAPABILITY_TEMPLATE="smoke-test-json-template/cap_king_olav_denm_no.json"
+NETWORK_NAME="systemtest-scripts_testing_net"
 
 command -v docker >/dev/null || fail "docker is required"
 command -v jq >/dev/null || fail "jq is required"
 [[ -r "$MESSAGE_FILE" ]] || fail "Cannot read message file: $MESSAGE_FILE"
 [[ -r "$SENDER" && -r "$RECEIVER" ]] || fail "Cannot read client scripts: $SENDER / $RECEIVER"
+docker network inspect "$NETWORK_NAME" >/dev/null 2>&1 || fail "Docker network '$NETWORK_NAME' not found.
+       The clustered systemtest environment does not seem to be running.
+       Start it first in another terminal, and leave it running:
+         ./systemtest.sh
+       Wait until all services have started, then re-run this script.
+       (Note: ./single-node-systemtest.sh uses the same network name, so only
+        one of systemtest.sh / single-node-systemtest.sh can run at a time.)"
 
 # --- Working directory & cleanup ---------------------------------------------
 
