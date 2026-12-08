@@ -16,10 +16,6 @@
     "clientRequests" : [{
       "name" : "a.interchangedomain.com.nap.king_olav@slottet.no",
       "country" : "NO",
-      "email" : "kongen@slottet.no"
-    }, {
-      "name" : "a.interchangedomain.com.nap.king_olav@slottet.no",
-      "country" : "NO",
       "email" : "king_olav@slottet.no"
     }]
   }, {
