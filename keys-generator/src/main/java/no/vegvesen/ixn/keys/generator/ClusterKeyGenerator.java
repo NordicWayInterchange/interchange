@@ -108,24 +108,24 @@ public class ClusterKeyGenerator {
             saveCertChain(response.details().certificateChain(), writer);
         }
         for (HostResponse hostResponse : response.hostResponses()) {
-            try (BufferedWriter writer = Files.newBufferedWriter(basePath.resolve(response.name() + ".host.crt.pem"))) {
+            try (BufferedWriter writer = Files.newBufferedWriter(basePath.resolve(hostResponse.host() + ".host.crt.pem"))) {
                 saveCert(hostResponse.keyDetails().certificate(), writer);
             }
-            try (BufferedWriter writer = Files.newBufferedWriter(basePath.resolve(response.name() + ".host.key.pem"))) {
+            try (BufferedWriter writer = Files.newBufferedWriter(basePath.resolve(hostResponse.host() + ".host.key.pem"))) {
                 saveKey(hostResponse.keyDetails().keyPair().getPrivate(),writer);
             }
-            try (BufferedWriter writer = Files.newBufferedWriter(basePath.resolve(response.name() + ".host.chain.pem"))) {
+            try (BufferedWriter writer = Files.newBufferedWriter(basePath.resolve(hostResponse.host() + ".host.chain.pem"))) {
                 saveCertChain(hostResponse.keyDetails().certificateChain(),writer);
             }
         }
         for (ClientResponse clientResponse : response.clientResponses()) {
-            try (BufferedWriter writer = Files.newBufferedWriter(basePath.resolve(response.name() + ".client.crt.pem"))) {
+            try (BufferedWriter writer = Files.newBufferedWriter(basePath.resolve(clientResponse.name() + ".client.crt.pem"))) {
                 saveCert(clientResponse.clientDetails().certificate(), writer);
             }
-            try (BufferedWriter writer = Files.newBufferedWriter(basePath.resolve(response.name() + ".client.key.pem"))) {
+            try (BufferedWriter writer = Files.newBufferedWriter(basePath.resolve(clientResponse.name() + ".client.key.pem"))) {
                 saveKey(clientResponse.clientDetails().keyPair().getPrivate(),writer);
             }
-            try (BufferedWriter writer = Files.newBufferedWriter(basePath.resolve(response.name() + ".client.chain.pem"))) {
+            try (BufferedWriter writer = Files.newBufferedWriter(basePath.resolve(clientResponse.name() + ".client.chain.pem"))) {
                 saveCertChain(clientResponse.clientDetails().certificateChain(),writer);
             }
         }
