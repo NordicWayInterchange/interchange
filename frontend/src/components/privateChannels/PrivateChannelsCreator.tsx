@@ -1,5 +1,5 @@
 import { Chip, IconButton, InputAdornment, OutlinedInput, TextField, Tooltip, Typography } from "@mui/material";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import { Box } from "@mui/system";
 import Snackbar from "@/components/shared/feedback/Snackbar";
@@ -23,6 +23,8 @@ const PrivateChannelsCreator = () => {
   const { data: session } = useSession();
   const router = useRouter();
   const [inputValue, setInputValue] = useState<string>("");
+  const inputValueRef = useRef<string>("");
+  const descriptionRef = useRef<HTMLTextAreaElement | HTMLInputElement | null>(null);
 
   const {
     handleSubmit,
@@ -39,18 +41,27 @@ const PrivateChannelsCreator = () => {
     }
   });
 
+  const updateInputValue = (value: string) => {
+    inputValueRef.current = value;
+    setInputValue(value);
+  };
+
   const addChip = () => {
-    const trimmedValue = escapeString(inputValue.trim());
+    const trimmedValue = escapeString(inputValueRef.current.trim());
     if (trimmedValue && !getValues("peers").includes(trimmedValue)) {
       setValue("peers", [...getValues("peers"), trimmedValue], { shouldValidate: true });
-      setInputValue("");
     }
+    updateInputValue("");
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Enter" || event.key === "," || event.key === " ") {
       event.preventDefault();
       addChip();
+    } else if (event.key === "Tab" && !event.shiftKey) {
+      event.preventDefault();
+      addChip();
+      descriptionRef.current?.focus();
     }
   };
 
@@ -67,9 +78,9 @@ const PrivateChannelsCreator = () => {
         }
       });
 
-      setInputValue(lastPart);
+      updateInputValue(lastPart);
     } else {
-      setInputValue(input);
+      updateInputValue(input);
     }
   };
 
@@ -79,7 +90,7 @@ const PrivateChannelsCreator = () => {
 
   const clearForm = () => {
     reset({ peers: [] });
-    setInputValue("");
+    updateInputValue("");
   };
 
   const onSubmit: SubmitHandler<IFormPrivateChannelInput> = async ({ peers, ...rest }) => {
@@ -186,7 +197,7 @@ const PrivateChannelsCreator = () => {
                     endAdornment: (
                       <InputAdornment position="end">
                         <Tooltip
-                          title="Use a comma, space, or press enter to separate peers—otherwise, they won't be added properly."
+                          title="Use a comma, space, tab, or press enter to separate peers—otherwise, they won't be added properly."
                           placement="top"
                           slotProps={{
                             tooltip: {
@@ -201,7 +212,7 @@ const PrivateChannelsCreator = () => {
                       </InputAdornment>
                     ),
                     inputProps: {
-                      placeholder: "Add peers (comma, space, or enter to add)",
+                      placeholder: "Add peers (Use comma, space, tab, or Enter. Otherwise, they won't be added.)",
                       maxLength: 255,
                     },
                   },
@@ -214,22 +225,30 @@ const PrivateChannelsCreator = () => {
               <Controller
                 name="description"
                 control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    {...register("description", {
-                      required: "Description is required",
-                    })}
-                    fullWidth
-                    multiline
-                    rows={5}
-                    label="Description *"
-                    error={!!errors.description}
-                    helperText={
-                      errors.description ? errors.description.message : ""
-                    }
-                  />
-                )}
+                render={({ field }) => {
+                  const { ref: registerRef, ...registerRest } = register("description", {
+                    required: "Description is required",
+                  });
+
+                  return (
+                    <TextField
+                      {...field}
+                      {...registerRest}
+                      inputRef={(el: HTMLTextAreaElement | HTMLInputElement | null) => {
+                        registerRef(el);
+                        descriptionRef.current = el;
+                      }}
+                      fullWidth
+                      multiline
+                      rows={5}
+                      label="Description *"
+                      error={!!errors.description}
+                      helperText={
+                        errors.description ? errors.description.message : ""
+                      }
+                    />
+                  );
+                }}
               />
             </Box>
             <Box sx={{ display: "flex", justifyContent: "space-evenly" }}>
