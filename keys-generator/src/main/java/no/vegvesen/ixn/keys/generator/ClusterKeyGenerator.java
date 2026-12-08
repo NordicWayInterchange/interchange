@@ -24,6 +24,7 @@ import org.bouncycastle.openssl.PEMKeyPair;
 import org.bouncycastle.openssl.PEMParser;
 import org.bouncycastle.openssl.jcajce.JcaPEMKeyConverter;
 import org.bouncycastle.openssl.jcajce.JcaPEMWriter;
+import org.bouncycastle.openssl.jcajce.JcaPKCS8Generator;
 import org.bouncycastle.operator.ContentSigner;
 import org.bouncycastle.operator.OperatorCreationException;
 import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder;
@@ -468,7 +469,7 @@ public class ClusterKeyGenerator {
     public static void saveKey(PrivateKey key, Writer keyWriter) throws IOException {
         JcaPEMWriter pemWriter;
         pemWriter = new JcaPEMWriter(keyWriter);
-        pemWriter.writeObject(key);
+        pemWriter.writeObject(new JcaPKCS8Generator(key, null).generate());
         pemWriter.close();
     }
 
