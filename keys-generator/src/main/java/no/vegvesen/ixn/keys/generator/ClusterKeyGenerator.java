@@ -97,6 +97,43 @@ public class ClusterKeyGenerator {
         return new CaResponse(ca, caRequest.name(), hostResponses, clientResponses,responses);
     }
 
+    public static void storeCertsAndKeys(CaResponse response, Path basePath) throws IOException {
+        try (BufferedWriter writer = Files.newBufferedWriter(basePath.resolve(response.name() + ".crt.pem"))) {
+            saveCert(response.details().certificate(), writer);
+        }
+        try (BufferedWriter keyWriter = Files.newBufferedWriter(basePath.resolve(response.name() + ".key.pem"))) {
+            saveKey(response.details().keyPair().getPrivate(), keyWriter);
+        }
+        try (BufferedWriter writer = Files.newBufferedWriter(basePath.resolve(response.name() + ".chain.pem"))) {
+            saveCertChain(response.details().certificateChain(), writer);
+        }
+        for (HostResponse hostResponse : response.hostResponses()) {
+            try (BufferedWriter writer = Files.newBufferedWriter(basePath.resolve(response.name() + ".host.crt.pem"))) {
+                saveCert(hostResponse.keyDetails().certificate(), writer);
+            }
+            try (BufferedWriter writer = Files.newBufferedWriter(basePath.resolve(response.name() + ".host.key.pem"))) {
+                saveKey(hostResponse.keyDetails().keyPair().getPrivate(),writer);
+            }
+            try (BufferedWriter writer = Files.newBufferedWriter(basePath.resolve(response.name() + ".host.chain.pem"))) {
+                saveCertChain(hostResponse.keyDetails().certificateChain(),writer);
+            }
+        }
+        for (ClientResponse clientResponse : response.clientResponses()) {
+            try (BufferedWriter writer = Files.newBufferedWriter(basePath.resolve(response.name() + ".client.crt.pem"))) {
+                saveCert(clientResponse.clientDetails().certificate(), writer);
+            }
+            try (BufferedWriter writer = Files.newBufferedWriter(basePath.resolve(response.name() + ".client.key.pem"))) {
+                saveKey(clientResponse.clientDetails().keyPair().getPrivate(),writer);
+            }
+            try (BufferedWriter writer = Files.newBufferedWriter(basePath.resolve(response.name() + ".client.chain.pem"))) {
+                saveCertChain(clientResponse.clientDetails().certificateChain(),writer);
+            }
+        }
+        for (CaResponse subCa : response.caResponses()) {
+            storeCertsAndKeys(subCa,basePath);
+        }
+    }
+
     public static void storePems(CaResponse response, Path basePath) throws IOException {
         saveKeyPair(response.details().keyPair(), Files.newBufferedWriter(basePath.resolve(response.name() + ".pem")));
         for (HostResponse hostResponse : response.hostResponses()) {

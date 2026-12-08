@@ -216,6 +216,8 @@ public class KeysGeneratorApplication {
 
             CaResponse response = ClusterKeyGenerator.generateFromSignedTopCa(caRequest, signedTopCa, new SecureRandom());
             ClusterKeyGenerator.store(response, outputFolder, passwordGenerator, externalTrustAnchor);
+            //ClusterKeyGenerator.storePems(response,outputFolder);
+            ClusterKeyGenerator.storeCertsAndKeys(response,outputFolder);
             return 0;
         }
     }
