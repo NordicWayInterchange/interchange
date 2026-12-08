@@ -53,7 +53,6 @@ public class KeysGeneratorApplication {
                     """
                             Examples:\n
                             keygenerator generate -f input.json -o /path/to/output
-                            keygenerator generate -f input.json -o /path/to/output -s
                             """
             }
     )
@@ -64,19 +63,8 @@ public class KeysGeneratorApplication {
         @Option(names = "-o", required = true, description = "Folder for created key and truststores")
         private Path outputFolder;
 
-        @Option(names = {"-s","--staticpassword"}, description = "Create a static password for testing. The password generated will be \"password\" for all keystores")
-        private Boolean testPassword;
-
-
-
         @Override
         public Integer call() throws Exception {
-            PasswordGenerator passwordGenerator;
-            if (Objects.equals(testPassword, Boolean.TRUE)) {
-                passwordGenerator = PasswordGenerator.staticPassword("password");
-            } else {
-                passwordGenerator = PasswordGenerator.random(new SecureRandom(),12);
-            }
             if (!Files.isDirectory(outputFolder)) {
                 throw new IllegalArgumentException("Output folder is not a directory");
             }
@@ -89,7 +77,7 @@ public class KeysGeneratorApplication {
                 caResponses.add(response);
             }
             for (CaResponse response : caResponses) {
-                ClusterKeyGenerator.store(response,outputFolder,passwordGenerator);
+                ClusterKeyGenerator.storeCertsAndKeys(response,outputFolder);
             }
             return 0;
         }
@@ -202,21 +190,10 @@ public class KeysGeneratorApplication {
                     fullChain
             );
 
-            X509Certificate externalTrustAnchor = externalChain.get(externalChain.size() - 1);
-
             ObjectMapper mapper = new ObjectMapper();
             CARequest caRequest = mapper.readValue(Files.newInputStream(inputFile), CARequest.class);
 
-            PasswordGenerator passwordGenerator;
-            if (Objects.equals(testPassword, Boolean.TRUE)) {
-                passwordGenerator = PasswordGenerator.staticPassword("password");
-            } else {
-                passwordGenerator = PasswordGenerator.random(new SecureRandom(), 12);
-            }
-
             CaResponse response = ClusterKeyGenerator.generateFromSignedTopCa(caRequest, signedTopCa, new SecureRandom());
-            ClusterKeyGenerator.store(response, outputFolder, passwordGenerator, externalTrustAnchor);
-            //ClusterKeyGenerator.storePems(response,outputFolder);
             ClusterKeyGenerator.storeCertsAndKeys(response,outputFolder);
             return 0;
         }
