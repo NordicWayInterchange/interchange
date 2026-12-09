@@ -9,9 +9,9 @@ test code locally without depending on an external test environment:
   (`a`/`b.bouvetinterchange.eu`). Supports capabilities, local subscriptions, subscriptions
   between nodes, deliveries and redirect subscriptions.
 
-Each project has its own scripts, Docker Compose files and Keycloak realm exports, and neither
-depends on files inside the other. Example JSON/message fixtures and Qpid broker overlay
-configuration that are identical between the two projects live in the sibling
+Each project has its own scripts, Docker Compose files, Keycloak realm exports and Qpid broker
+overlay configuration, and neither depends on files inside the other. Example JSON/message
+fixtures that are identical between the two projects live in the sibling
 [`shared/`](shared/README.md) directory, referenced by both via relative paths, so the content
 only needs to be maintained in one place.
 

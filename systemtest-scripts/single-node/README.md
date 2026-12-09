@@ -50,9 +50,8 @@ napcore server/client, intended for testing the admin portal (`admin-frontend`) 
   used by `csr-generator`/`keys-generator` tooling.
 - `a.interchangedomain.com-realm.json` / `a-admin.interchangedomain.com-realm.json` — Keycloak
   realm exports imported on startup.
-- `qpid/single-node-systemtest`, `qpid/single-node-systemtest-admin` (under
-  [`../shared/`](../shared/README.md)) — Qpid Broker-J overlay configuration (`config.json`,
-  `groups`, `vhost.json`) for the respective stacks.
+- `qpid/single-node-systemtest`, `qpid/single-node-systemtest-admin` — Qpid Broker-J overlay
+  configuration (`config.json`, `groups`, `vhost.json`) for the respective stacks.
 - `a_service_provider_client.sh` — runs the `service-provider-client` CLI against node `a`.
 - `backup_keycloak.sh` — utility to interactively update a Keycloak realm export file.
 

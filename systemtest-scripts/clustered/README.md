@@ -49,8 +49,8 @@ To run the project together with the napcore frontend, use the `systemtest-napco
   node `a` on top of the main stack.
 - `systemtest-keys.sh` / `systemtest-keys.json` — generates the PKI used by the stack.
 - `a.bouvetinterchange.eu-realm.json` — Keycloak realm export imported on startup (napcore).
-- `qpid/a`, `qpid/b` (under [`../shared/`](../shared/README.md)) — Qpid Broker-J overlay
-  configuration (`config.json`, `groups`, `vhost.json`) for nodes `a` and `b`.
+- `qpid/a`, `qpid/b` — Qpid Broker-J overlay configuration (`config.json`, `groups`,
+  `vhost.json`) for nodes `a` and `b`.
 - `a_service_provider_client.sh` / `b_service_provider_client.sh` — runs the
   `service-provider-client` CLI against node `a` / `b`.
 - `a_nap_client.sh` — runs the `napcore-rest-client` CLI against node `a`.
