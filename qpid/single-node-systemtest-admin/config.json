@@ -129,7 +129,7 @@
       "name": "default",
       "type": "FileTrustStore",
       "exposedAsMessageSource": false,
-      "trustAnchorValidityEnforced": false,
+      "trustAnchorValidityEnforced": true,
       "storeUrl": "${TRUST_STORE}",
       "password": "${TRUST_STORE_PASSWORD}"
     }
