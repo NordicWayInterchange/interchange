@@ -19,7 +19,7 @@ import java.util.Map;
 @Configuration
 @PropertySource("classpath:version.properties")
 @OpenAPIDefinition(info = @Info(title = "Neighbour API",
-        version = "${swagger.version}",
+        version = "${interchange.version}",
         license = @License(url = "https://github.com/NordicWayInterchange/interchange/blob/federation-master/license.md", name = "MIT License"),
         description = "<a href=\"https://github.com/NordicWayInterchange\">Github</a>"))
 public class SwaggerConfig {
