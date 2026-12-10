@@ -39,6 +39,8 @@ spec:
       {{- end }}
       containers:
         - name: postgres
+          securityContext:
+            allowPrivilegeEscalation: false
           image: "{{ .Values.database.image.repository }}:{{ .Values.database.image.tag}}"
           env:
             - name: POSTGRES_USER

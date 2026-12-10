@@ -47,6 +47,8 @@ spec:
         fsGroupChangePolicy: "OnRootMismatch"
       containers:
         - name: qpid
+          securityContext:
+            allowPrivilegeEscalation: false
           image: "{{ .Values.qpid.image.repository }}:{{ .Values.qpid.image.tag}}"
           ports:
             - name: amqp
