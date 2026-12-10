@@ -17,7 +17,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
@@ -59,7 +58,6 @@ public class ServiceProviderRouter {
 
     }
 
-    @Scheduled(fixedRateString = "${service-provider-router.interval}")
     public void checkForServiceProvidersToSetupRoutingFor() {
         logger.debug("Checking for new service providers to setup routing");
         Iterable<ServiceProvider> serviceProviders = repository.findAll();
@@ -67,12 +65,10 @@ public class ServiceProviderRouter {
     }
 
 
-    @Scheduled(fixedRateString = "${routing-configurer.match-update-interval}", initialDelayString = "${routing-configurer.local-subscription-initial-delay}")
     public void createOutgoingMatches() {
         outgoingMatchDiscoveryService.syncLocalDeliveryAndCapabilityToCreateOutgoingMatch(repository.findAll());
     }
 
-    @Scheduled(fixedRateString = "${routing-configurer.match-update-interval}", initialDelayString = "${routing-configurer.local-subscription-initial-delay}")
     public void updateOutgoingMatchesToTearDown() {
         outgoingMatchDiscoveryService.syncOutgoingMatchesToDelete();
     }
