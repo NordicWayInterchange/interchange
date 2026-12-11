@@ -57,7 +57,6 @@ public class RoutingConfigurer {
 		this.serviceProviderService = serviceProviderService;
     }
 
-	@Scheduled(fixedRateString = "${routing-configurer.interval}")
 	public void checkForNeighboursToSetupRoutingFor() {
 		logger.debug("Checking for new neighbours to setup routing");
 		QpidDelta delta = qpidClient.getQpidDelta();
@@ -260,7 +259,6 @@ public class RoutingConfigurer {
 		}
 	}
 
-	@Scheduled(fixedRateString = "${create-subscriptions-exchange.interval}")
 	public void setUpSubscriptionExchanges() {
 		logger.debug("Looking for new subscriptions to set up exchanges for");
 		List<Neighbour> neighbours = neighbourService.findAllNeighboursByIgnoreIs(false);
@@ -305,7 +303,6 @@ public class RoutingConfigurer {
 		}
 	}
 
-	@Scheduled(fixedRateString = "${tear-down-subscriptions-exchange.interval}")
 	public void tearDownSubscriptionExchanges() {
 		logger.debug("Looking for new subscriptions to tear down exchanges for");
 		List<Neighbour> neighbours = neighbourService.findAllNeighbours();
