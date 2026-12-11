@@ -371,18 +371,15 @@ public class RoutingConfigurer {
 		}
 	}
 
-	@Scheduled(fixedRateString = "${routing-configurer.match-update-interval}", initialDelayString = "${routing-configurer.local-subscription-initial-delay}")
 	public void createMatches() {
 		matchDiscoveryService.syncLocalSubscriptionAndSubscriptionsToCreateMatch(serviceProviderRepository.findAll(), neighbourService.findAllNeighboursByIgnoreIs(false));
 	}
 
 
-	@Scheduled(fixedRateString = "${create-bindings-subscriptions-exchange.interval}")
 	public void createBindingsWithMatches() {
 		matchDiscoveryService.createBindingsWithMatches();
 	}
 
-	@Scheduled(fixedRateString = "${routing-configurer.match-update-interval}", initialDelayString = "${routing-configurer.local-subscription-initial-delay}")
 	public void syncMatchesToDelete() {
 		matchDiscoveryService.syncMatchesToDelete();
 	}
