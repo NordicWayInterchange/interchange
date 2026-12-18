@@ -38,6 +38,8 @@ spec:
       {{- end }}
       containers:
         - name: routing-configurer
+          securityContext:
+            allowPrivilegeEscalation: false
           image: "{{ .Values.routing_configurer.image.repository }}:{{ .Values.routing_configurer.image.tag }}"
           env:
             - name: BROKER_EXTERNAL_NAME
