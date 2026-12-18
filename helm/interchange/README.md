@@ -167,9 +167,56 @@ The CSI driver and its provider must already be installed. The referenced
 `SecretProviderClass` must expose the password as a file named `password`.
 CSI mode sets PostgreSQL's `POSTGRES_PASSWORD_FILE` to `<mount_path>/password`.
 
-This setting applies only to the PostgreSQL container. The Interchange
-applications continue to receive their database password from the top-level
-`postgres_password` value.
+This setting applies only to the PostgreSQL container. By default, the
+Interchange applications continue to receive their database password from the
+top-level `postgres_password` value. Routing-configurer can separately mount
+the password through CSI as described below.
+
+### Routing-configurer database password
+
+Routing-configurer uses the top-level `postgres_password` value by default, so
+existing installations do not need to change their values. To keep the
+password out of Helm values, the pod environment, and JVM arguments, configure
+routing-configurer to read it directly from a Secrets Store CSI volume:
+
+```yaml
+routing_configurer:
+  database_password:
+    source: csi
+    mount_path: /run/secrets/routing-configurer-database
+    csi:
+      secret_provider_class: interchange-routing-configurer-database-password
+```
+
+The referenced `SecretProviderClass` must expose the password as a file named
+`spring.datasource.password`. Routing-configurer imports the mounted directory
+as a Spring Boot config tree. The routing-configurer pod mounts its own CSI
+volume; it cannot access the database pod's volume.
+
+The pod can use a dedicated ServiceAccount for workload identity:
+
+```yaml
+routing_configurer:
+  database_password:
+    source: csi
+    csi:
+      secret_provider_class: interchange-routing-configurer-database-password
+
+  serviceAccount:
+    create: true
+    name: interchange-routing-configurer
+    annotations:
+      azure.workload.identity/client-id: "<managed-identity-client-id>"
+
+  podLabels:
+    azure.workload.identity/use: "true"
+```
+
+Updating the external secret does not rebuild the application's datasource;
+roll out routing-configurer after rotating the password. Also note that
+changing `POSTGRES_PASSWORD_FILE` does not update a role password in an already
+initialized PostgreSQL database. Change the database role password and the
+client secret as one coordinated operation.
 
 ### Azure Workload Identity for the database
 

@@ -1,4 +1,12 @@
 {{- if .Values.routing_configurer.enabled }}
+{{- $passwordSource := .Values.routing_configurer.database_password.source | default "environment" }}
+{{- if not (has $passwordSource (list "environment" "csi")) }}
+{{- fail "routing_configurer.database_password.source must be one of: environment, csi" }}
+{{- end }}
+{{- $passwordMountPath := "" }}
+{{- if eq $passwordSource "csi" }}
+{{- $passwordMountPath = required "routing_configurer.database_password.mount_path is required when routing_configurer.database_password.source is csi" .Values.routing_configurer.database_password.mount_path }}
+{{- end }}
 kind: Deployment
 apiVersion: apps/v1
 metadata:
@@ -21,7 +29,13 @@ spec:
         app: {{ .Chart.Name }}
         component: routing-configurer
         release: {{ .Release.Name }}
+        {{- with .Values.routing_configurer.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
     spec:
+      {{- if .Values.routing_configurer.serviceAccount.name }}
+      serviceAccountName: {{ .Values.routing_configurer.serviceAccount.name | quote }}
+      {{- end }}
       containers:
         - name: routing-configurer
           image: "{{ .Values.routing_configurer.image.repository }}:{{ .Values.routing_configurer.image.tag }}"
@@ -32,8 +46,13 @@ spec:
               value: jdbc:postgresql://{{ .Release.Name }}-database:5432/{{ .Values.database.postgres_db }}
             - name: POSTGRES_USER
               value: {{ .Values.postgres_user | quote }}
+            {{- if eq $passwordSource "csi" }}
+            - name: SPRING_CONFIG_IMPORT
+              value: {{ printf "configtree:%s/" ($passwordMountPath | trimSuffix "/") | quote }}
+            {{- else }}
             - name: POSTGRES_PASSWORD
               value: {{ .Values.postgres_password | quote }}
+            {{- end }}
             - name: BASE_URL
               value: https://{{ .Release.Name }}-qpid-http
             - name: SERVER_NAME
@@ -76,6 +95,11 @@ spec:
             - name: secure
               mountPath: {{ .Values.self.secret_mount_path | quote }}
             {{- end }}
+            {{- if eq $passwordSource "csi" }}
+            - name: routing-configurer-database-password
+              mountPath: {{ $passwordMountPath | quote }}
+              readOnly: true
+            {{- end }}
       volumes:
         {{- if .Values.routing_configurer.internal_tls.enabled }}
         - name: internal-routing-configurer-tls
@@ -85,5 +109,13 @@ spec:
         - name: secure
           secret:
             secretName: {{ required "must provide .Values.self.tls_secret_name" .Values.self.tls_secret_name }}
+        {{- end }}
+        {{- if eq $passwordSource "csi" }}
+        - name: routing-configurer-database-password
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: {{ required "routing_configurer.database_password.csi.secret_provider_class is required when routing_configurer.database_password.source is csi" .Values.routing_configurer.database_password.csi.secret_provider_class | quote }}
         {{- end }}
   {{- end }}

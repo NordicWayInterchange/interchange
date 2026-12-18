@@ -123,6 +123,24 @@ onboard_server:
 routing_configurer:
   enabled: true
   replicas: 1
+  serviceAccount:
+    # Create a Kubernetes ServiceAccount for the routing-configurer pod.
+    create: false
+    # Required when create is true. When false, a non-empty name references an
+    # existing account.
+    name: ""
+    annotations: {}
+  # Additional labels for the routing-configurer pod, such as the Azure
+  # Workload Identity opt-in label.
+  podLabels: {}
+  database_password:
+    # Password source for routing-configurer: environment or csi.
+    source: environment
+    # Used when source is csi. The volume must contain a file named
+    # spring.datasource.password.
+    mount_path: /run/secrets/routing-configurer-database
+    csi:
+      secret_provider_class: ""
   internal_tls:
     # Use an externally managed Secret for Qpid HTTPS client authentication.
     enabled: false
